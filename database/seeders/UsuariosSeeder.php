@@ -16,8 +16,8 @@ class UsuariosSeeder extends Seeder
     public function run(): void
     {
         $etecCamargo = Etec::where('descritivo', 'Etec Professor Camargo Aranha')->first();
-        $etecSaoMateus = Etec::where('descritivo', 'Etec São Mateus')->first();
-        $cursoDs = Curso::where('descritivo', 'Desenvolvimento de Sistemas')->first();
+        $cursoDs = Curso::where('sigla', 'DS')->first();
+        $cursoGastronomia = Curso::where('sigla', 'GAST')->first();
 
         $classes = Classe::orderBy('id_classe')->get();
         $classe1 = $classes[0];
@@ -57,7 +57,7 @@ class UsuariosSeeder extends Seeder
             ]
         );
 
-        // Coordenador geral (Etec São Mateus)
+        // Coordenador de curso (Etec Camargo Aranha - Gastronomia)
         $userCoord2 = Usuario::firstOrCreate(
             ['email' => 'coordenador2@cps.sp.gov.br'],
             [
@@ -69,8 +69,8 @@ class UsuariosSeeder extends Seeder
         UsuarioCoordenador::firstOrCreate(
             ['id_usuario' => $userCoord2->id_usuario],
             [
-                'id_curso' => null,
-                'id_etec' => $etecSaoMateus->id_etec,
+                'id_curso' => $cursoGastronomia->id_curso,
+                'id_etec' => $etecCamargo->id_etec,
             ]
         );
 

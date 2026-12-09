@@ -128,6 +128,14 @@ async function carregarDashboard() {
 
   const data = await resp.json();
   const u = data.usuario;
+
+  if (u.coordenador) {
+    window.location.href = u.coordenador.id_curso === null
+      ? '/coordenador-geral.html'
+      : '/coordenador.html';
+    return;
+  }
+
   const nome = u.email.split('@')[0];
   const iniciais = nome.slice(0, 2).toUpperCase();
   const isAluno = Boolean(u.aluno);

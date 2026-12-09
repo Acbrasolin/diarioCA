@@ -133,8 +133,30 @@
   </main>
 
   <script>
+    function destinoPorUsuario(usuario) {
+      if (!usuario) {
+        return '/index.html';
+      }
+
+      if (usuario.coordenador) {
+        return usuario.coordenador.id_curso === null
+          ? '/coordenador-geral.html'
+          : '/coordenador.html';
+      }
+
+      return '/index.html';
+    }
+
     if (localStorage.getItem('token')) {
-      window.location.href = '/index.html';
+      let usuario = null;
+
+      try {
+        usuario = JSON.parse(localStorage.getItem('usuario'));
+      } catch {
+        usuario = null;
+      }
+
+      window.location.href = destinoPorUsuario(usuario);
     }
 
     const tabLogin = document.querySelector('#tab-login');
@@ -219,7 +241,7 @@
 
       localStorage.setItem('token', data.token);
       localStorage.setItem('usuario', JSON.stringify(data.usuario));
-      window.location.href = '/index.html';
+      window.location.href = destinoPorUsuario(data.usuario);
     });
 
     formCadastro.addEventListener('submit', async (e) => {

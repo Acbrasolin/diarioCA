@@ -178,7 +178,7 @@ class MovimentacoesSeeder extends Seeder
             ['id_usuario' => $aluno2->id_usuario, 'descricao' => 'Projetor da sala não está funcionando'],
             [
                 'id_categoria' => $catInfra->id_categoria,
-                'id_coordenador' => $coord2->id_coordenador,
+                'id_coordenador' => $coord1->id_coordenador,
                 'resposta' => null,
                 'data_criacao' => '2026-02-06 10:00:00',
                 'id_status' => Status::PENDENTE,

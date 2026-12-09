@@ -25,24 +25,19 @@ class CatalogosSeeder extends Seeder
             Ano::firstOrCreate(['descritivo' => $descritivo]);
         }
 
-        foreach (['Desenvolvimento de Sistemas', 'Gastronomia', 'Turismo'] as $descritivo) {
-            Curso::firstOrCreate(['descritivo' => $descritivo]);
-        }
-
         foreach (['Manhã', 'Tarde'] as $descritivo) {
             Periodo::firstOrCreate(['descritivo' => $descritivo]);
         }
 
-        $etecCamargo = Etec::firstOrCreate(['descritivo' => 'Etec Professor Camargo Aranha']);
-        $etecSaoMateus = Etec::firstOrCreate(['descritivo' => 'Etec São Mateus']);
+        $etec = Etec::firstOrCreate(['descritivo' => 'Etec Professor Camargo Aranha']);
 
         $primeiroAno = Ano::where('descritivo', 'Primeiro Ano')->first();
         $segundoAno = Ano::where('descritivo', 'Segundo Ano')->first();
         $terceiroAno = Ano::where('descritivo', 'Terceiro Ano')->first();
 
-        $ds = Curso::where('descritivo', 'Desenvolvimento de Sistemas')->first();
-        $gastronomia = Curso::where('descritivo', 'Gastronomia')->first();
-        $turismo = Curso::where('descritivo', 'Turismo')->first();
+        $ds = Curso::where('sigla', 'DS')->first();
+        $gastronomia = Curso::where('sigla', 'GAST')->first();
+        $guiaTurismo = Curso::where('sigla', 'GT')->first();
 
         $manha = Periodo::where('descritivo', 'Manhã')->first();
         $tarde = Periodo::where('descritivo', 'Tarde')->first();
@@ -51,21 +46,21 @@ class CatalogosSeeder extends Seeder
             'id_ano' => $terceiroAno->id_ano,
             'id_curso' => $ds->id_curso,
             'id_periodo' => $manha->id_periodo,
-            'id_etec' => $etecCamargo->id_etec,
+            'id_etec' => $etec->id_etec,
         ]);
 
         Classe::firstOrCreate([
             'id_ano' => $segundoAno->id_ano,
             'id_curso' => $gastronomia->id_curso,
             'id_periodo' => $manha->id_periodo,
-            'id_etec' => $etecSaoMateus->id_etec,
+            'id_etec' => $etec->id_etec,
         ]);
 
         Classe::firstOrCreate([
             'id_ano' => $primeiroAno->id_ano,
-            'id_curso' => $turismo->id_curso,
+            'id_curso' => $guiaTurismo->id_curso,
             'id_periodo' => $tarde->id_periodo,
-            'id_etec' => $etecSaoMateus->id_etec,
+            'id_etec' => $etec->id_etec,
         ]);
 
         $matematica = Materia::firstOrCreate(['descritivo' => 'Matemática', 'id_curso' => null]);
@@ -118,9 +113,9 @@ class CatalogosSeeder extends Seeder
             Status::firstOrCreate(['id_status' => $id], ['descritivo' => $descritivo]);
         }
 
-        Sala::firstOrCreate(['descritivo' => 'Laboratório de Informática', 'id_etec' => $etecCamargo->id_etec]);
-        Sala::firstOrCreate(['descritivo' => 'Sala de Reuniões', 'id_etec' => $etecCamargo->id_etec]);
-        Sala::firstOrCreate(['descritivo' => 'Auditório', 'id_etec' => $etecSaoMateus->id_etec]);
+        Sala::firstOrCreate(['descritivo' => 'Laboratório de Informática', 'id_etec' => $etec->id_etec]);
+        Sala::firstOrCreate(['descritivo' => 'Sala de Reuniões', 'id_etec' => $etec->id_etec]);
+        Sala::firstOrCreate(['descritivo' => 'Auditório', 'id_etec' => $etec->id_etec]);
 
         foreach (['Aulas', 'Comportamento', 'Infraestrutura'] as $categoria) {
             CategoriaReclamacao::firstOrCreate(['descritivo' => $categoria]);

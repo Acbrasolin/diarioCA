@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\CategoriaReclamacao;
 use App\Models\Classe;
+use App\Models\Curso;
 use App\Models\DiaSemana;
 use App\Models\Etec;
 use App\Models\Evento;
@@ -47,6 +48,22 @@ class PortalEscolarTest extends TestCase
         $this->withToken($token)->getJson('/api/me')->assertOk()->assertJsonPath('email', 'aluno1@aluno.cps.sp.gov.br');
         $this->withToken($token)->getJson('/api/inicio')->assertOk()->assertJsonStructure(['usuario', 'eventos', 'notificacoes_nao_lidas', 'salas', 'dados_aluno']);
         $this->withToken($token)->postJson('/api/logout')->assertOk();
+    }
+
+    public function test_projeto_atende_apenas_a_etec_camargo_aranha_com_catalogo_completo_de_cursos(): void
+    {
+        $this->assertSame(1, Etec::count());
+        $this->assertDatabaseHas('etecs', ['descritivo' => 'Etec Professor Camargo Aranha']);
+
+        $this->assertSame(14, Curso::count());
+        $this->assertDatabaseHas('cursos', ['sigla' => 'DS', 'descritivo' => 'Desenvolvimento de Sistemas']);
+        $this->assertDatabaseHas('cursos', ['sigla' => 'GT', 'descritivo' => 'Guia de Turismo']);
+        $this->assertDatabaseHas('cursos', ['sigla' => 'SACQ']);
+
+        $this->assertSame(
+            0,
+            Classe::whereHas('etec', fn ($query) => $query->where('descritivo', '!=', 'Etec Professor Camargo Aranha'))->count()
+        );
     }
 
     public function test_cadastro_de_aluno_valida_dominio_e_rm_ate_sete_digitos(): void

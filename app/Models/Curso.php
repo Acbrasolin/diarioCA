@@ -14,6 +14,7 @@ class Curso extends Model
     public $timestamps = false;
 
     protected $fillable = [
+        'sigla',
         'descritivo',
     ];
 
