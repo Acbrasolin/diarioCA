@@ -16,7 +16,7 @@ import { NotificationsScreen } from '../screens/NotificationsScreen';
 import { ProfileScreen } from '../screens/ProfileScreen';
 import { ReservationsScreen } from '../screens/ReservationsScreen';
 import { SupportScreen } from '../screens/SupportScreen';
-import { colors } from '../utils/theme';
+import { colors } from '../theme/tokens';
 import {
   AppStackParamList,
   AuthStackParamList,

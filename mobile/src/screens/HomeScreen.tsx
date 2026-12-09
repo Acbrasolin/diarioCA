@@ -3,7 +3,8 @@ import { CompositeNavigationProp, useNavigation } from '@react-navigation/native
 import { BottomTabNavigationProp } from '@react-navigation/bottom-tabs';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import React, { useCallback, useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { useQueryClient } from '@tanstack/react-query';
+import { Alert, Pressable, StyleSheet, Text, View } from 'react-native';
 import { Badge } from '../components/Badge';
 import { EventCard } from '../components/EventCard';
 import { ScreenContainer } from '../components/ScreenContainer';
@@ -16,9 +17,10 @@ import {
   notificationsService,
   reservationsService,
 } from '../services/endpoints';
+import { queryKeys } from '../services/queryKeys';
 import { EventItem, NotificationItem, ReservationRequest } from '../types';
 import { formatDateBR, formatHeaderToday, formatTimeShort } from '../utils/date';
-import { colors, radii, shadows, spacing } from '../utils/theme';
+import { colors, radii, shadows, spacing } from '../theme/tokens';
 
 type HomeNavProp = CompositeNavigationProp<
   BottomTabNavigationProp<MainTabParamList, 'Home'>,
@@ -32,6 +34,7 @@ interface HomeDashboardData {
 }
 
 export function HomeScreen() {
+  const queryClient = useQueryClient();
   const { user } = useAuth();
   const navigation = useNavigation<HomeNavProp>();
   const [subscribingId, setSubscribingId] = useState<number | null>(null);
@@ -46,10 +49,8 @@ export function HomeScreen() {
   }, []);
 
   const { data, loading, refreshing, error, reload, refresh, setData } =
-    useAsyncResource<HomeDashboardData>(loadDashboard, {
-      events: [],
-      reservations: [],
-      notifications: [],
+    useAsyncResource<HomeDashboardData>(queryKeys.dashboard(user?.id), loadDashboard, {
+      events: [], reservations: [], notifications: [],
     });
 
   const handleToggleSubscribe = async (item: EventItem) => {
@@ -66,6 +67,10 @@ export function HomeScreen() {
           ev.id === item.id ? { ...ev, inscrito: !ev.inscrito } : ev,
         ),
       }));
+      await queryClient.invalidateQueries({ queryKey: ['events'] });
+      await queryClient.invalidateQueries({ queryKey: ['calendar'] });
+    } catch {
+      Alert.alert('Não foi possível atualizar a inscrição', 'Tente novamente.');
     } finally {
       setSubscribingId(null);
     }
@@ -92,6 +97,7 @@ export function HomeScreen() {
         <Pressable
           onPress={() => navigation.navigate('Notifications')}
           style={styles.bellButton}
+          accessibilityRole="button"
           accessibilityLabel="Notificações"
         >
           <Ionicons name="notifications-outline" size={22} color={colors.ink} />

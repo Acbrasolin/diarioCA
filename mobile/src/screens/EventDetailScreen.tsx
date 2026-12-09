@@ -1,25 +1,28 @@
 import { Ionicons } from '@expo/vector-icons';
 import { RouteProp, useRoute } from '@react-navigation/native';
 import React, { useCallback, useState } from 'react';
-import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
+import { useQueryClient } from '@tanstack/react-query';
+import { ActivityIndicator, Alert, Pressable, StyleSheet, Text, View } from 'react-native';
 import { Badge } from '../components/Badge';
 import { ScreenContainer } from '../components/ScreenContainer';
 import { ErrorState, LoadingState } from '../components/StateViews';
 import { useAsyncResource } from '../hooks/useAsyncResource';
 import { AppStackParamList } from '../navigation/types';
 import { eventsService } from '../services/endpoints';
+import { queryKeys } from '../services/queryKeys';
 import { EventItem } from '../types';
 import { formatDateBR, formatTimeShort } from '../utils/date';
-import { colors, radii, shadows, spacing } from '../utils/theme';
+import { colors, radii, shadows, spacing } from '../theme/tokens';
 
 export function EventDetailScreen() {
+  const queryClient = useQueryClient();
   const route = useRoute<RouteProp<AppStackParamList, 'EventDetail'>>();
   const { eventId } = route.params;
   const [subscribing, setSubscribing] = useState(false);
 
   const fetcher = useCallback(() => eventsService.getById(eventId), [eventId]);
   const { data, loading, error, reload, setData } =
-    useAsyncResource<EventItem | null>(fetcher, null, [eventId]);
+    useAsyncResource<EventItem | null>(queryKeys.event(eventId), fetcher, null);
 
   const handleToggle = async () => {
     if (!data) return;
@@ -31,6 +34,11 @@ export function EventDetailScreen() {
         await eventsService.subscribe(data.id);
       }
       setData((prev) => (prev ? { ...prev, inscrito: !prev.inscrito } : prev));
+      await queryClient.invalidateQueries({ queryKey: ['events'] });
+      await queryClient.invalidateQueries({ queryKey: ['dashboard'] });
+      await queryClient.invalidateQueries({ queryKey: ['calendar'] });
+    } catch {
+      Alert.alert('Não foi possível atualizar a inscrição', 'Tente novamente.');
     } finally {
       setSubscribing(false);
     }

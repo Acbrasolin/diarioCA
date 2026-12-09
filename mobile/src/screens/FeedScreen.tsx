@@ -1,15 +1,17 @@
 import { RouteProp, useNavigation, useRoute } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
-import React, { useCallback, useEffect, useState } from 'react';
-import { FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
+import React, { useCallback, useState } from 'react';
+import { useQueryClient } from '@tanstack/react-query';
+import { Alert, FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
 import { EventCard } from '../components/EventCard';
 import { ScreenContainer } from '../components/ScreenContainer';
 import { EmptyState, ErrorState, LoadingState } from '../components/StateViews';
 import { useAsyncResource } from '../hooks/useAsyncResource';
 import { AppStackParamList, MainTabParamList } from '../navigation/types';
 import { eventsService } from '../services/endpoints';
+import { queryKeys } from '../services/queryKeys';
 import { EventFilterKind, EventItem } from '../types';
-import { colors, radii, spacing } from '../utils/theme';
+import { colors, radii, spacing } from '../theme/tokens';
 
 const FILTERS: { key: EventFilterKind; label: string }[] = [
   { key: 'all', label: 'Tudo' },
@@ -19,6 +21,7 @@ const FILTERS: { key: EventFilterKind; label: string }[] = [
 ];
 
 export function FeedScreen() {
+  const queryClient = useQueryClient();
   const route = useRoute<RouteProp<MainTabParamList, 'Feed'>>();
   const navigation =
     useNavigation<NativeStackNavigationProp<AppStackParamList>>();
@@ -27,19 +30,13 @@ export function FeedScreen() {
   );
   const [subscribingId, setSubscribingId] = useState<number | null>(null);
 
-  useEffect(() => {
-    if (route.params?.initialFilter) {
-      setFilter(route.params.initialFilter);
-    }
-  }, [route.params?.initialFilter]);
-
   const fetchFeed = useCallback(
     () => eventsService.list(filter),
     [filter],
   );
 
   const { data, loading, refreshing, error, reload, refresh, setData } =
-    useAsyncResource<EventItem[]>(fetchFeed, [], [filter]);
+    useAsyncResource<EventItem[]>(queryKeys.events(filter), fetchFeed, []);
 
   const handleToggleSubscribe = async (item: EventItem) => {
     setSubscribingId(item.id);
@@ -54,6 +51,11 @@ export function FeedScreen() {
           ev.id === item.id ? { ...ev, inscrito: !ev.inscrito } : ev,
         ),
       );
+      await queryClient.invalidateQueries({ queryKey: ['events'] });
+      await queryClient.invalidateQueries({ queryKey: ['dashboard'] });
+      await queryClient.invalidateQueries({ queryKey: ['calendar'] });
+    } catch {
+      Alert.alert('Não foi possível atualizar a inscrição', 'Tente novamente.');
     } finally {
       setSubscribingId(null);
     }
@@ -72,6 +74,9 @@ export function FeedScreen() {
               <Pressable
                 key={f.key}
                 onPress={() => setFilter(f.key)}
+                accessibilityRole="tab"
+                accessibilityState={{ selected: active }}
+                accessibilityLabel={f.label}
                 style={[styles.filterPill, active && styles.filterPillActive]}
               >
                 <Text

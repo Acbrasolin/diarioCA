@@ -1,13 +1,9 @@
 import { Ionicons } from '@expo/vector-icons';
 import React from 'react';
-import {
-  ActivityIndicator,
-  Pressable,
-  StyleSheet,
-  Text,
-  View,
-} from 'react-native';
-import { colors, radii, spacing } from '../utils/theme';
+import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
+import { colors, spacing } from '../theme/tokens';
+import { Button } from './Button';
+import { Card } from './Card';
 
 export function LoadingState({ message = 'Carregando...' }: { message?: string }) {
   return (
@@ -26,22 +22,14 @@ export function ErrorState({
   onRetry?: () => void;
 }) {
   return (
-    <View style={styles.card}>
+    <Card style={styles.card}>
       <Ionicons name="alert-circle-outline" size={32} color={colors.danger} />
       <Text style={styles.title}>Algo deu errado</Text>
       <Text style={styles.subtitle}>{message}</Text>
       {onRetry ? (
-        <Pressable
-          onPress={onRetry}
-          style={({ pressed }) => [
-            styles.retryButton,
-            pressed && styles.pressed,
-          ]}
-        >
-          <Text style={styles.retryText}>Tentar novamente</Text>
-        </Pressable>
+        <Button label="Tentar novamente" onPress={onRetry} style={styles.retryButton} />
       ) : null}
-    </View>
+    </Card>
   );
 }
 
@@ -55,11 +43,11 @@ export function EmptyState({
   icon?: keyof typeof Ionicons.glyphMap;
 }) {
   return (
-    <View style={styles.card}>
+    <Card style={styles.card}>
       <Ionicons name={icon} size={30} color={colors.primary} />
       <Text style={styles.title}>{title}</Text>
       <Text style={styles.subtitle}>{message}</Text>
-    </View>
+    </Card>
   );
 }
 
@@ -71,11 +59,7 @@ const styles = StyleSheet.create({
     gap: spacing.md,
   },
   card: {
-    backgroundColor: colors.surface,
-    borderRadius: radii.lg,
-    borderWidth: 1,
-    borderColor: colors.border,
-    padding: spacing.xl,
+    width: '100%',
     alignItems: 'center',
     justifyContent: 'center',
     gap: spacing.sm,
@@ -94,17 +78,5 @@ const styles = StyleSheet.create({
   },
   retryButton: {
     marginTop: spacing.sm,
-    backgroundColor: colors.primary,
-    paddingHorizontal: spacing.lg,
-    paddingVertical: spacing.sm + 2,
-    borderRadius: radii.pill,
-  },
-  retryText: {
-    color: colors.surface,
-    fontSize: 14,
-    fontWeight: '600',
-  },
-  pressed: {
-    opacity: 0.85,
   },
 });

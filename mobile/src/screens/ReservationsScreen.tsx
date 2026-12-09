@@ -9,9 +9,10 @@ import { EmptyState, ErrorState, LoadingState } from '../components/StateViews';
 import { useAsyncResource } from '../hooks/useAsyncResource';
 import { AppStackParamList } from '../navigation/types';
 import { reservationsService } from '../services/endpoints';
+import { queryKeys } from '../services/queryKeys';
 import { ReservationRequest } from '../types';
 import { formatDateBR, formatTimeShort } from '../utils/date';
-import { colors, radii, shadows, spacing } from '../utils/theme';
+import { colors, radii, shadows, spacing } from '../theme/tokens';
 
 export function ReservationsScreen() {
   const navigation =
@@ -19,7 +20,7 @@ export function ReservationsScreen() {
 
   const fetcher = useCallback(() => reservationsService.list(), []);
   const { data, loading, refreshing, error, reload, refresh } =
-    useAsyncResource<ReservationRequest[]>(fetcher, []);
+    useAsyncResource<ReservationRequest[]>(queryKeys.reservations, fetcher, []);
 
   useFocusEffect(
     useCallback(() => {

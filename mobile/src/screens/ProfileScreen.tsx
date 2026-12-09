@@ -8,7 +8,7 @@ import { ScreenContainer } from '../components/ScreenContainer';
 import { useAuth } from '../hooks/useAuth';
 import { AppStackParamList } from '../navigation/types';
 import { getInitials } from '../utils/date';
-import { colors, radii, shadows, spacing } from '../utils/theme';
+import { colors, radii, shadows, spacing } from '../theme/tokens';
 
 export function ProfileScreen() {
   const { user, signOut } = useAuth();

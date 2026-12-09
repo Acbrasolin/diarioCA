@@ -6,6 +6,7 @@ import React, {
   useMemo,
   useState,
 } from 'react';
+import { useQueryClient } from '@tanstack/react-query';
 import { setUnauthorizedHandler } from '../services/api';
 import { authService } from '../services/endpoints';
 import {
@@ -26,13 +27,15 @@ interface AuthContextValue {
 const AuthContext = createContext<AuthContextValue | undefined>(undefined);
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {
+  const queryClient = useQueryClient();
   const [user, setUser] = useState<UserProfile | null>(null);
   const [initializing, setInitializing] = useState(true);
 
   const clearSession = useCallback(async () => {
     await deleteAuthToken();
+    queryClient.clear();
     setUser(null);
-  }, []);
+  }, [queryClient]);
 
   useEffect(() => {
     setUnauthorizedHandler(() => {
@@ -73,8 +76,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const signIn = useCallback(async (email: string, password: string) => {
     const result = await authService.login(email, password);
     await saveAuthToken(result.token);
+    queryClient.clear();
     setUser(result.user);
-  }, []);
+  }, [queryClient]);
 
   const signOut = useCallback(async () => {
     try {

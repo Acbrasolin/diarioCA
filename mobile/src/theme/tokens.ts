@@ -30,6 +30,14 @@ export const spacing = {
   xxl: 24,
 } as const;
 
+export const typography = {
+  caption: { fontSize: 12, fontWeight: '500' as const },
+  body: { fontSize: 14, fontWeight: '400' as const },
+  bodyStrong: { fontSize: 15, fontWeight: '600' as const },
+  title: { fontSize: 20, fontWeight: '700' as const },
+  heading: { fontSize: 24, fontWeight: '800' as const },
+} as const;
+
 export const radii = {
   sm: 8,
   md: 12,

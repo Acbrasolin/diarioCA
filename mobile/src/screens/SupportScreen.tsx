@@ -1,9 +1,9 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import React, { useCallback, useState } from 'react';
-import { useForm } from 'react-hook-form';
+import { useForm, useWatch } from 'react-hook-form';
 import {
-  ActivityIndicator,
   Alert,
+  FlatList,
   Pressable,
   StyleSheet,
   Text,
@@ -11,12 +11,14 @@ import {
 } from 'react-native';
 import { Badge } from '../components/Badge';
 import { FormInput } from '../components/FormInput';
+import { Button } from '../components/Button';
 import { ScreenContainer } from '../components/ScreenContainer';
 import { EmptyState, ErrorState, LoadingState } from '../components/StateViews';
 import { useAsyncResource } from '../hooks/useAsyncResource';
 import { complaintsService } from '../services/endpoints';
+import { queryKeys } from '../services/queryKeys';
 import { ApiError, ComplaintCategory, ComplaintItem } from '../types';
-import { colors, radii, shadows, spacing } from '../utils/theme';
+import { colors, radii, shadows, spacing } from '../theme/tokens';
 import { ComplaintFormValues, complaintSchema } from '../utils/validation';
 
 interface SupportData {
@@ -36,13 +38,14 @@ export function SupportScreen() {
   }, []);
 
   const { data, loading, refreshing, error, reload, refresh, setData } =
-    useAsyncResource<SupportData>(fetcher, { categories: [], items: [] });
+    useAsyncResource<SupportData>(queryKeys.support, fetcher, {
+      categories: [], items: [],
+    });
 
   const {
     control,
     handleSubmit,
     setValue,
-    watch,
     reset,
     formState: { errors, isSubmitting },
   } = useForm<ComplaintFormValues>({
@@ -53,7 +56,7 @@ export function SupportScreen() {
     },
   });
 
-  const selectedCategoryId = watch('id_categoria');
+  const selectedCategoryId = useWatch({ control, name: 'id_categoria' });
 
   const onSubmit = async (values: ComplaintFormValues) => {
     setSubmitError(null);
@@ -70,9 +73,8 @@ export function SupportScreen() {
 
   return (
     <ScreenContainer
+      scrollable={false}
       keyboardAvoiding
-      refreshing={refreshing}
-      onRefresh={refresh}
       edges={['bottom']}
     >
       {loading ? (
@@ -80,111 +82,123 @@ export function SupportScreen() {
       ) : error ? (
         <ErrorState message={error} onRetry={reload} />
       ) : (
-        <>
-          <View style={styles.card}>
-            <Text style={styles.cardTitle}>Fale com a coordenação</Text>
-            <Text style={styles.cardSub}>
-              Registre dúvidas, sugestões ou ocorrências para a equipe escolar.
-            </Text>
-
-            {submitError ? (
-              <View style={styles.errorBanner}>
-                <Text style={styles.errorBannerText}>{submitError}</Text>
-              </View>
-            ) : null}
-
-            <View style={styles.fieldGroup}>
-              <Text style={styles.label}>Categoria</Text>
-              <View style={styles.chips}>
-                {data.categories.map((cat) => {
-                  const active = selectedCategoryId === cat.id;
-                  return (
-                    <Pressable
-                      key={cat.id}
-                      onPress={() =>
-                        setValue('id_categoria', cat.id, {
-                          shouldValidate: true,
-                        })
-                      }
-                      style={[styles.chip, active && styles.chipActive]}
-                    >
-                      <Text
-                        style={[
-                          styles.chipText,
-                          active && styles.chipTextActive,
-                        ]}
-                      >
-                        {cat.nome}
-                      </Text>
-                    </Pressable>
-                  );
-                })}
-              </View>
-              {errors.id_categoria?.message ? (
-                <Text style={styles.errorText}>
-                  {errors.id_categoria.message}
+        <FlatList
+          data={data.items}
+          keyExtractor={(item) => String(item.id)}
+          contentContainerStyle={styles.listContent}
+          refreshing={refreshing}
+          onRefresh={refresh}
+          ListHeaderComponent={
+            <View style={styles.listHeader}>
+              <View style={styles.card}>
+                <Text style={styles.cardTitle}>Fale com a coordenação</Text>
+                <Text style={styles.cardSub}>
+                  Registre dúvidas, sugestões ou ocorrências para a equipe escolar.
                 </Text>
-              ) : null}
-            </View>
 
-            <FormInput
-              control={control}
-              name="descricao"
-              label="Descrição"
-              placeholder="Explique como podemos ajudar..."
-              multiline
-              error={errors.descricao?.message}
-            />
-
-            <Pressable
-              onPress={() => void handleSubmit(onSubmit)()}
-              disabled={isSubmitting}
-              style={[styles.submitBtn, isSubmitting && styles.disabled]}
-            >
-              {isSubmitting ? (
-                <ActivityIndicator color={colors.surface} />
-              ) : (
-                <Text style={styles.submitText}>Enviar mensagem</Text>
-              )}
-            </Pressable>
-          </View>
-
-          <View style={styles.section}>
-            <Text style={styles.sectionTitle}>Meus chamados</Text>
-            {data.items.length === 0 ? (
-              <EmptyState
-                title="Nenhum chamado aberto"
-                message="Suas mensagens enviadas à coordenação aparecerão aqui."
-                icon="chatbubble-outline"
-              />
-            ) : (
-              data.items.map((item) => (
-                <View key={item.id} style={styles.itemCard}>
-                  <View style={styles.itemTop}>
-                    <Badge label={item.categoria} tone="neutral" />
-                    <Badge
-                      label={item.status}
-                      tone={item.resposta ? 'success' : 'warning'}
-                    />
+                {submitError ? (
+                  <View style={styles.errorBanner}>
+                    <Text style={styles.errorBannerText}>{submitError}</Text>
                   </View>
-                  <Text style={styles.itemDesc}>{item.descricao}</Text>
-                  {item.resposta ? (
-                    <View style={styles.replyBox}>
-                      <Text style={styles.replyLabel}>Resposta da coordenação</Text>
-                      <Text style={styles.replyText}>{item.resposta}</Text>
-                    </View>
+                ) : null}
+
+                <View style={styles.fieldGroup}>
+                  <Text style={styles.label}>Categoria</Text>
+                  <View style={styles.chips}>
+                    {data.categories.length === 0 ? (
+                      <Text style={styles.cardSub}>Nenhuma categoria disponível.</Text>
+                    ) : data.categories.map((cat) => {
+                      const active = selectedCategoryId === cat.id;
+                      return (
+                        <Pressable
+                          key={cat.id}
+                          accessibilityRole="radio"
+                          accessibilityLabel={cat.nome}
+                          accessibilityState={{ selected: active }}
+                          onPress={() =>
+                            setValue('id_categoria', cat.id, {
+                              shouldValidate: true,
+                            })
+                          }
+                          style={[styles.chip, active && styles.chipActive]}
+                        >
+                          <Text
+                            style={[
+                              styles.chipText,
+                              active && styles.chipTextActive,
+                            ]}
+                          >
+                            {cat.nome}
+                          </Text>
+                        </Pressable>
+                      );
+                    })}
+                  </View>
+                  {errors.id_categoria?.message ? (
+                    <Text style={styles.errorText}>
+                      {errors.id_categoria.message}
+                    </Text>
                   ) : null}
                 </View>
-              ))
-            )}
-          </View>
-        </>
+
+                <FormInput
+                  control={control}
+                  name="descricao"
+                  label="Descrição"
+                  placeholder="Explique como podemos ajudar..."
+                  multiline
+                  error={errors.descricao?.message}
+                />
+
+                <Button
+                  label="Enviar mensagem"
+                  onPress={() => void handleSubmit(onSubmit)()}
+                  loading={isSubmitting}
+                  style={styles.submitBtn}
+                />
+              </View>
+
+              <Text style={styles.sectionTitle}>Meus chamados</Text>
+            </View>
+          }
+          ListEmptyComponent={
+            <EmptyState
+              title="Nenhum chamado aberto"
+              message="Suas mensagens enviadas à coordenação aparecerão aqui."
+              icon="chatbubble-outline"
+            />
+          }
+          renderItem={({ item }) => (
+            <View style={styles.itemCard}>
+              <View style={styles.itemTop}>
+                <Badge label={item.categoria} tone="neutral" />
+                <Badge
+                  label={item.status}
+                  tone={item.resposta ? 'success' : 'warning'}
+                />
+              </View>
+              <Text style={styles.itemDesc}>{item.descricao}</Text>
+              {item.resposta ? (
+                <View style={styles.replyBox}>
+                  <Text style={styles.replyLabel}>Resposta da coordenação</Text>
+                  <Text style={styles.replyText}>{item.resposta}</Text>
+                </View>
+              ) : null}
+            </View>
+          )}
+        />
       )}
     </ScreenContainer>
   );
 }
 
 const styles = StyleSheet.create({
+  listContent: {
+    padding: spacing.lg,
+    paddingBottom: spacing.xxl,
+    gap: spacing.md,
+  },
+  listHeader: { gap: spacing.lg, paddingBottom: spacing.md },
   card: {
     backgroundColor: colors.surface,
     borderRadius: radii.xl,

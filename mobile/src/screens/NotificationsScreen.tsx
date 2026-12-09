@@ -1,24 +1,32 @@
 import { Ionicons } from '@expo/vector-icons';
 import React, { useCallback } from 'react';
-import { FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
+import { useQueryClient } from '@tanstack/react-query';
+import { Alert, FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
 import { ScreenContainer } from '../components/ScreenContainer';
 import { EmptyState, ErrorState, LoadingState } from '../components/StateViews';
 import { useAsyncResource } from '../hooks/useAsyncResource';
 import { notificationsService } from '../services/endpoints';
+import { queryKeys } from '../services/queryKeys';
 import { NotificationItem } from '../types';
-import { colors, radii, shadows, spacing } from '../utils/theme';
+import { colors, radii, shadows, spacing } from '../theme/tokens';
 
 export function NotificationsScreen() {
+  const queryClient = useQueryClient();
   const fetcher = useCallback(() => notificationsService.list(), []);
   const { data, loading, refreshing, error, reload, refresh, setData } =
-    useAsyncResource<NotificationItem[]>(fetcher, []);
+    useAsyncResource<NotificationItem[]>(queryKeys.notifications, fetcher, []);
 
   const handleMarkAsRead = async (item: NotificationItem) => {
     if (item.visualizada) return;
-    await notificationsService.markAsRead(item.id);
-    setData((prev) =>
-      prev.map((n) => (n.id === item.id ? { ...n, visualizada: true } : n)),
-    );
+    try {
+      await notificationsService.markAsRead(item.id);
+      setData((prev) =>
+        prev.map((n) => (n.id === item.id ? { ...n, visualizada: true } : n)),
+      );
+      await queryClient.invalidateQueries({ queryKey: ['dashboard'] });
+    } catch {
+      Alert.alert('Não foi possível marcar como lida', 'Tente novamente.');
+    }
   };
 
   return (
@@ -48,6 +56,9 @@ export function NotificationsScreen() {
           renderItem={({ item }) => (
             <Pressable
               onPress={() => handleMarkAsRead(item)}
+              accessibilityRole="button"
+              accessibilityLabel={`${item.titulo}. ${item.visualizada ? 'Lida' : 'Não lida'}`}
+              accessibilityState={{ selected: item.visualizada }}
               style={[styles.card, !item.visualizada && styles.unreadCard]}
             >
               <View style={styles.row}>

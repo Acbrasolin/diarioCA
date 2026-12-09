@@ -1,4 +1,4 @@
-import axios, { AxiosError } from 'axios';
+import { AxiosError, create } from 'axios';
 import { ApiError } from '../types';
 import { getAuthToken } from './storage';
 
@@ -15,7 +15,7 @@ export function setUnauthorizedHandler(handler: UnauthorizedHandler | null): voi
   unauthorizedHandler = handler;
 }
 
-export const api = axios.create({
+export const api = create({
   baseURL: API_BASE_URL,
   timeout: DEFAULT_TIMEOUT_MS,
   headers: {

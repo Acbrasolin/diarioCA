@@ -1,23 +1,25 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useNavigation } from '@react-navigation/native';
 import React, { useCallback, useState } from 'react';
-import { useForm } from 'react-hook-form';
+import { useForm, useWatch } from 'react-hook-form';
 import {
-  ActivityIndicator,
   Alert,
   Pressable,
   StyleSheet,
   Text,
   View,
 } from 'react-native';
+import { useQueryClient } from '@tanstack/react-query';
 import { FormInput } from '../components/FormInput';
+import { Button } from '../components/Button';
 import { ScreenContainer } from '../components/ScreenContainer';
-import { ErrorState, LoadingState } from '../components/StateViews';
+import { EmptyState, ErrorState, LoadingState } from '../components/StateViews';
 import { useAsyncResource } from '../hooks/useAsyncResource';
 import { reservationsService } from '../services/endpoints';
+import { queryKeys } from '../services/queryKeys';
 import { ApiError, Room } from '../types';
 import { getTodayIsoDate } from '../utils/date';
-import { colors, radii, shadows, spacing } from '../utils/theme';
+import { colors, radii, shadows, spacing } from '../theme/tokens';
 import {
   ReservationFormValues,
   reservationSchema,
@@ -30,6 +32,7 @@ const TIME_SLOTS = [
 ];
 
 export function NewReservationScreen() {
+  const queryClient = useQueryClient();
   const navigation = useNavigation();
   const [submitError, setSubmitError] = useState<string | null>(null);
 
@@ -39,13 +42,12 @@ export function NewReservationScreen() {
     loading: loadingRooms,
     error: roomsError,
     reload: reloadRooms,
-  } = useAsyncResource<Room[]>(loadRooms, []);
+  } = useAsyncResource<Room[]>(queryKeys.rooms, loadRooms, []);
 
   const {
     control,
     handleSubmit,
     setValue,
-    watch,
     formState: { errors, isSubmitting },
   } = useForm<ReservationFormValues>({
     resolver: zodResolver(reservationSchema),
@@ -59,14 +61,15 @@ export function NewReservationScreen() {
     },
   });
 
-  const selectedRoomId = watch('id_sala');
-  const startTime = watch('hora_inicio');
-  const endTime = watch('hora_fim');
+  const selectedRoomId = useWatch({ control, name: 'id_sala' });
+  const startTime = useWatch({ control, name: 'hora_inicio' });
+  const endTime = useWatch({ control, name: 'hora_fim' });
 
   const onSubmit = async (values: ReservationFormValues) => {
     setSubmitError(null);
     try {
       await reservationsService.create(values);
+      await queryClient.invalidateQueries({ queryKey: ['reservations'] });
       Alert.alert(
         'Solicitação enviada',
         'Sua solicitação ficará pendente até a aprovação da coordenação.',
@@ -84,6 +87,12 @@ export function NewReservationScreen() {
         <LoadingState message="Carregando espaços disponíveis..." />
       ) : roomsError ? (
         <ErrorState message={roomsError} onRetry={reloadRooms} />
+      ) : rooms.length === 0 ? (
+        <EmptyState
+          title="Nenhum espaço disponível"
+          message="A escola ainda não cadastrou espaços para solicitação."
+          icon="business-outline"
+        />
       ) : (
         <View style={styles.card}>
           <Text style={styles.intro}>
@@ -104,6 +113,9 @@ export function NewReservationScreen() {
                 return (
                   <Pressable
                     key={room.id}
+                    accessibilityRole="radio"
+                    accessibilityLabel={room.descritivo}
+                    accessibilityState={{ selected: active }}
                     onPress={() =>
                       setValue('id_sala', room.id, { shouldValidate: true })
                     }
@@ -149,6 +161,9 @@ export function NewReservationScreen() {
                 return (
                   <Pressable
                     key={slot.label}
+                    accessibilityRole="radio"
+                    accessibilityLabel={slot.label}
+                    accessibilityState={{ selected: active }}
                     onPress={() => {
                       setValue('hora_inicio', slot.start, {
                         shouldValidate: true,
@@ -198,20 +213,12 @@ export function NewReservationScreen() {
             error={errors.descricao?.message}
           />
 
-          <Pressable
+          <Button
+            label="Enviar solicitação"
             onPress={() => void handleSubmit(onSubmit)()}
-            disabled={isSubmitting}
-            style={({ pressed }) => [
-              styles.submitBtn,
-              (pressed || isSubmitting) && styles.disabled,
-            ]}
-          >
-            {isSubmitting ? (
-              <ActivityIndicator color={colors.surface} />
-            ) : (
-              <Text style={styles.submitText}>Enviar solicitação</Text>
-            )}
-          </Pressable>
+            loading={isSubmitting}
+            style={styles.submitBtn}
+          />
         </View>
       )}
     </ScreenContainer>

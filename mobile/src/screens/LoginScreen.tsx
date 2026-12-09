@@ -2,18 +2,13 @@ import { Ionicons } from '@expo/vector-icons';
 import { zodResolver } from '@hookform/resolvers/zod';
 import React, { useState } from 'react';
 import { useForm } from 'react-hook-form';
-import {
-  ActivityIndicator,
-  Pressable,
-  StyleSheet,
-  Text,
-  View,
-} from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { FormInput } from '../components/FormInput';
+import { Button } from '../components/Button';
 import { ScreenContainer } from '../components/ScreenContainer';
 import { useAuth } from '../hooks/useAuth';
 import { ApiError } from '../types';
-import { colors, radii, shadows, spacing } from '../utils/theme';
+import { colors, radii, shadows, spacing } from '../theme/tokens';
 import { LoginFormValues, loginSchema } from '../utils/validation';
 
 export function LoginScreen() {
@@ -105,23 +100,12 @@ export function LoginScreen() {
           </Pressable>
         </View>
 
-        <Pressable
+        <Button
+          label="Acessar portal"
           onPress={() => void handleSubmit(onSubmit)()}
-          disabled={isSubmitting}
-          style={({ pressed }) => [
-            styles.submitButton,
-            (pressed || isSubmitting) && styles.submitDisabled,
-          ]}
-        >
-          {isSubmitting ? (
-            <ActivityIndicator color={colors.surface} />
-          ) : (
-            <>
-              <Text style={styles.submitText}>Acessar portal</Text>
-              <Ionicons name="arrow-forward" size={18} color={colors.surface} />
-            </>
-          )}
-        </Pressable>
+          loading={isSubmitting}
+          style={styles.submitButton}
+        />
       </View>
     </ScreenContainer>
   );

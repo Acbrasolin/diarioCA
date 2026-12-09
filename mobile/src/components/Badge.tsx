@@ -1,6 +1,6 @@
 import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
-import { colors, radii, spacing } from '../utils/theme';
+import { colors, radii, spacing } from '../theme/tokens';
 
 type BadgeTone = 'primary' | 'success' | 'warning' | 'danger' | 'lilac' | 'neutral';
 

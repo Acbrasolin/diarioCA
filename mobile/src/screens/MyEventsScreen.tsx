@@ -1,30 +1,38 @@
 import { useNavigation } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import React, { useCallback, useState } from 'react';
-import { FlatList, StyleSheet, View } from 'react-native';
+import { useQueryClient } from '@tanstack/react-query';
+import { Alert, FlatList, StyleSheet, View } from 'react-native';
 import { EventCard } from '../components/EventCard';
 import { ScreenContainer } from '../components/ScreenContainer';
 import { EmptyState, ErrorState, LoadingState } from '../components/StateViews';
 import { useAsyncResource } from '../hooks/useAsyncResource';
 import { AppStackParamList } from '../navigation/types';
 import { eventsService } from '../services/endpoints';
+import { queryKeys } from '../services/queryKeys';
 import { EventItem } from '../types';
-import { spacing } from '../utils/theme';
+import { spacing } from '../theme/tokens';
 
 export function MyEventsScreen() {
+  const queryClient = useQueryClient();
   const navigation =
     useNavigation<NativeStackNavigationProp<AppStackParamList>>();
   const [subscribingId, setSubscribingId] = useState<number | null>(null);
 
   const fetcher = useCallback(() => eventsService.listSubscribed(), []);
   const { data, loading, refreshing, error, reload, refresh, setData } =
-    useAsyncResource<EventItem[]>(fetcher, []);
+    useAsyncResource<EventItem[]>(queryKeys.subscribedEvents, fetcher, []);
 
   const handleUnsubscribe = async (item: EventItem) => {
     setSubscribingId(item.id);
     try {
       await eventsService.unsubscribe(item.id);
       setData((prev) => prev.filter((ev) => ev.id !== item.id));
+      await queryClient.invalidateQueries({ queryKey: ['events'] });
+      await queryClient.invalidateQueries({ queryKey: ['dashboard'] });
+      await queryClient.invalidateQueries({ queryKey: ['calendar'] });
+    } catch {
+      Alert.alert('Não foi possível cancelar a inscrição', 'Tente novamente.');
     } finally {
       setSubscribingId(null);
     }

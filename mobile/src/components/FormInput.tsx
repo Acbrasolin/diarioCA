@@ -7,7 +7,7 @@ import {
   TextInputProps,
   View,
 } from 'react-native';
-import { colors, radii, spacing } from '../utils/theme';
+import { colors, radii, spacing } from '../theme/tokens';
 
 interface FormInputProps<T extends FieldValues> extends TextInputProps {
   control: Control<T>;
@@ -44,6 +44,8 @@ export function FormInput<T extends FieldValues>({
             onChangeText={onChange}
             value={value != null ? String(value) : ''}
             multiline={multiline}
+            accessibilityLabel={error ? `${label}, erro: ${error}` : label}
+            accessibilityHint={error ? `Erro: ${error}` : undefined}
             textAlignVertical={multiline ? 'top' : 'center'}
             {...rest}
           />

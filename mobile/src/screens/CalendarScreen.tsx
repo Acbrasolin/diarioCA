@@ -4,10 +4,12 @@ import { Badge } from '../components/Badge';
 import { ScreenContainer } from '../components/ScreenContainer';
 import { EmptyState, ErrorState, LoadingState } from '../components/StateViews';
 import { useAsyncResource } from '../hooks/useAsyncResource';
+import { useAuth } from '../hooks/useAuth';
 import { eventsService, scheduleService } from '../services/endpoints';
+import { queryKeys } from '../services/queryKeys';
 import { EventItem, ScheduleClassItem } from '../types';
 import { formatDateBR, formatTimeShort } from '../utils/date';
-import { colors, radii, shadows, spacing } from '../utils/theme';
+import { colors, radii, shadows, spacing } from '../theme/tokens';
 
 const WEEK_DAYS = [
   { id: 1, short: 'SEG', label: 'Segunda-feira' },
@@ -23,6 +25,7 @@ interface CalendarData {
 }
 
 export function CalendarScreen() {
+  const { user } = useAuth();
   const todayJs = new Date().getDay(); // 0=Dom..6=Sab
   const initialDay = todayJs >= 1 && todayJs <= 5 ? todayJs : 1;
   const [selectedDay, setSelectedDay] = useState<number>(initialDay);
@@ -36,7 +39,9 @@ export function CalendarScreen() {
   }, []);
 
   const { data, loading, refreshing, error, reload, refresh } =
-    useAsyncResource<CalendarData>(fetcher, { classes: [], events: [] });
+    useAsyncResource<CalendarData>(queryKeys.calendar(user?.id), fetcher, {
+      classes: [], events: [],
+    });
 
   const dayClasses = data.classes.filter((c) => c.dia_semana_id === selectedDay);
 
@@ -54,6 +59,9 @@ export function CalendarScreen() {
             <Pressable
               key={day.id}
               onPress={() => setSelectedDay(day.id)}
+                accessibilityRole="button"
+                accessibilityLabel={day.label}
+                accessibilityState={{ selected: active }}
               style={[styles.dayButton, active && styles.dayButtonActive]}
             >
               <Text style={[styles.dayShort, active && styles.dayShortActive]}>

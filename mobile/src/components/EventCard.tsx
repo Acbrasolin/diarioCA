@@ -9,7 +9,7 @@ import {
 } from 'react-native';
 import { EventItem } from '../types';
 import { formatDayMonth, formatTimeShort } from '../utils/date';
-import { colors, radii, shadows, spacing } from '../utils/theme';
+import { colors, radii, shadows, spacing } from '../theme/tokens';
 import { Badge } from './Badge';
 
 interface EventCardProps {
@@ -47,6 +47,8 @@ export function EventCard({
   return (
     <Pressable
       onPress={onPress}
+      accessibilityRole="button"
+      accessibilityLabel={`${event.titulo}. ${meta.label}. ${formatTimeShort(event.hora_inicio)}.`}
       style={({ pressed }) => [styles.card, pressed && styles.cardPressed]}
     >
       <View style={styles.topRow}>
@@ -86,6 +88,9 @@ export function EventCard({
               onToggleSubscribe();
             }}
             disabled={subscribing}
+            accessibilityRole="button"
+            accessibilityLabel={event.inscrito ? 'Cancelar inscrição' : 'Inscrever-se'}
+            accessibilityState={{ disabled: subscribing, busy: subscribing }}
             style={({ pressed }) => [
               styles.subscribeBtn,
               event.inscrito ? styles.subscribedBtn : styles.unsubscribedBtn,
