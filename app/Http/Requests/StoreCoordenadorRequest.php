@@ -2,29 +2,48 @@
 
 namespace App\Http\Requests;
 
-use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 
 class StoreCoordenadorRequest extends FormRequest
 {
     public function authorize(): bool
     {
-        return false;
+        return $this->user()?->isCoordenadorGeral() ?? false;
+    }
+
+    protected function prepareForValidation(): void
+    {
+        $this->merge([
+            'email' => strtolower(trim((string) $this->input('email'))),
+        ]);
     }
 
     /**
-     * Get the validation rules that apply to the request.
-     *
-     * @return array<string, ValidationRule|array<mixed>|string>
+     * @return array<string, array<int, string>>
      */
-    
     public function rules(): array
     {
         return [
-            'email'     => ['required', 'email', 'max:100', 'unique:usuarios,email'],
-            'rm'        => ['required', 'string', 'max:7', 'unique:usuario_aluno,rm'],
-            'senha'     => ['required', 'min:8', 'confirmed'],
-            'id_classe' => ['required', 'exists:classes,id_classe'],
+            'email' => [
+                'required',
+                'email',
+                'max:100',
+                'regex:/^[a-zA-Z0-9._%+-]+@cps\.sp\.gov\.br$/i',
+                'unique:usuarios,email',
+            ],
+            'senha' => ['required', 'string', 'min:6', 'confirmed'],
+            'id_etec' => ['required', 'exists:etecs,id_etec'],
+            'id_curso' => ['nullable', 'exists:cursos,id_curso'],
+        ];
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    public function messages(): array
+    {
+        return [
+            'email.regex' => 'O e-mail do coordenador deve terminar com @cps.sp.gov.br.',
         ];
     }
 }
