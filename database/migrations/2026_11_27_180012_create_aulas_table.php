@@ -10,9 +10,12 @@ return new class extends Migration
     {
         Schema::create('aulas', function (Blueprint $table) {
             $table->id('id_aula');
-            foreach (['primeira', 'segunda', 'terceira', 'quarta', 'quinta', 'sexta'] as $ordem) {
-                $table->foreignId("{$ordem}_aula")->constrained('materias', 'id_materia');
-            }
+            $table->foreignId('primeira_aula')->constrained('materias', 'id_materia');
+            $table->foreignId('segunda_aula')->constrained('materias', 'id_materia');
+            $table->foreignId('terceira_aula')->constrained('materias', 'id_materia');
+            $table->foreignId('quarta_aula')->constrained('materias', 'id_materia');
+            $table->foreignId('quinta_aula')->constrained('materias', 'id_materia');
+            $table->foreignId('sexta_aula')->constrained('materias', 'id_materia');
         });
     }
 

@@ -1,0 +1,299 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\CategoriaReclamacao;
+use App\Models\Classe;
+use App\Models\DiaSemana;
+use App\Models\Etec;
+use App\Models\Evento;
+use App\Models\Materia;
+use App\Models\Notificacao;
+use App\Models\Reclamacao;
+use App\Models\Sala;
+use App\Models\SolicitacaoEvento;
+use App\Models\SolicitacaoPublicacao;
+use App\Models\Status;
+use App\Models\Usuario;
+use Database\Seeders\DatabaseSeeder;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\TestCase;
+
+class PortalEscolarTest extends TestCase
+{
+    use RefreshDatabase;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->seed(DatabaseSeeder::class);
+    }
+
+    public function test_raiz_redireciona_para_login_html(): void
+    {
+        $this->get('/')
+            ->assertRedirect('/login.html');
+    }
+
+    public function test_login_me_inicio_e_logout_funcionam(): void
+    {
+        $login = $this->postJson('/api/login', [
+            'email' => 'aluno1@aluno.cps.sp.gov.br',
+            'senha' => '123456',
+        ])->assertOk()->assertJsonStructure(['token', 'usuario']);
+
+        $token = $login->json('token');
+
+        $this->withToken($token)->getJson('/api/me')->assertOk()->assertJsonPath('email', 'aluno1@aluno.cps.sp.gov.br');
+        $this->withToken($token)->getJson('/api/inicio')->assertOk()->assertJsonStructure(['usuario', 'eventos', 'notificacoes_nao_lidas', 'salas', 'dados_aluno']);
+        $this->withToken($token)->postJson('/api/logout')->assertOk();
+    }
+
+    public function test_cadastro_de_aluno_valida_dominio_e_rm_ate_sete_digitos(): void
+    {
+        $this->getJson('/api/cadastro/classes')->assertOk();
+        $classe = Classe::first();
+
+        // Domínio inválido e RM com mais de 7 dígitos devem falhar
+        $this->postJson('/api/cadastro', [
+            'email' => 'aluno@gmail.com',
+            'rm' => '12345678',
+            'id_classe' => $classe->id_classe,
+            'senha' => 'segredo123',
+            'senha_confirmation' => 'segredo123',
+        ])->assertStatus(422)->assertJsonValidationErrors(['email', 'rm']);
+
+        // O domínio de coordenador não pode ser usado no cadastro de aluno
+        $this->postJson('/api/cadastro', [
+            'email' => 'aluno@cps.sp.gov.br',
+            'rm' => '5556667',
+            'id_classe' => $classe->id_classe,
+            'senha' => 'segredo123',
+            'senha_confirmation' => 'segredo123',
+        ])->assertStatus(422)->assertJsonValidationErrors('email');
+
+        // RM deve conter apenas números
+        $this->postJson('/api/cadastro', [
+            'email' => 'outroaluno@aluno.cps.sp.gov.br',
+            'rm' => '12a4567',
+            'id_classe' => $classe->id_classe,
+            'senha' => 'segredo123',
+            'senha_confirmation' => 'segredo123',
+        ])->assertStatus(422)->assertJsonValidationErrors('rm');
+
+        // Cadastro válido (com maiúsculas, que devem ser normalizadas)
+        $this->postJson('/api/cadastro', [
+            'email' => 'NovoAluno@Aluno.CPS.sp.gov.br',
+            'rm' => '5556667',
+            'id_classe' => $classe->id_classe,
+            'senha' => 'segredo123',
+            'senha_confirmation' => 'segredo123',
+        ])->assertCreated();
+
+        $this->assertDatabaseHas('usuarios', ['email' => 'novoaluno@aluno.cps.sp.gov.br']);
+        $this->assertDatabaseHas('usuario_aluno', ['rm' => '5556667', 'pode_publicar' => false]);
+    }
+
+    public function test_login_normaliza_email_e_aceita_aluno_e_coordenador(): void
+    {
+        $this->postJson('/api/login', [
+            'email' => '  Aluno1@ALUNO.CPS.SP.GOV.BR  ',
+            'senha' => '123456',
+        ])->assertOk()->assertJsonPath('usuario.email', 'aluno1@aluno.cps.sp.gov.br');
+
+        $this->postJson('/api/login', [
+            'email' => 'coordenador@cps.sp.gov.br',
+            'senha' => '123456',
+        ])->assertOk()->assertJsonPath('usuario.email', 'coordenador@cps.sp.gov.br');
+
+        $this->postJson('/api/login', [
+            'email' => 'coordenador@aluno.cps.sp.gov.br',
+            'senha' => '123456',
+        ])->assertUnauthorized();
+    }
+
+    public function test_apenas_coordenador_geral_pode_cadastrar_coordenador_com_dominio_cps(): void
+    {
+        $aluno = Usuario::where('email', 'aluno1@aluno.cps.sp.gov.br')->first();
+        $this->actingAs($aluno, 'sanctum')->getJson('/api/coordenadores')->assertForbidden();
+
+        $coordGeral = Usuario::where('email', 'geral@cps.sp.gov.br')->first();
+        $etec = Etec::first();
+
+        // E-mail de aluno não pode ser usado por coordenador
+        $this->actingAs($coordGeral, 'sanctum')
+            ->postJson('/api/coordenadores', [
+                'email' => 'errado@aluno.cps.sp.gov.br',
+                'senha' => 'segredo123',
+                'senha_confirmation' => 'segredo123',
+                'id_etec' => $etec->id_etec,
+                'id_curso' => null,
+            ])
+            ->assertStatus(422)
+            ->assertJsonValidationErrors('email');
+
+        $this->actingAs($coordGeral, 'sanctum')
+            ->postJson('/api/coordenadores', [
+                'email' => 'novocoord@cps.sp.gov.br',
+                'senha' => 'segredo123',
+                'senha_confirmation' => 'segredo123',
+                'id_etec' => $etec->id_etec,
+                'id_curso' => null,
+            ])
+            ->assertCreated();
+
+        $this->assertDatabaseHas('usuarios', ['email' => 'novocoord@cps.sp.gov.br']);
+    }
+
+    public function test_coordenador_cria_evento_e_valida_conflito_de_sala(): void
+    {
+        $coord = Usuario::where('email', 'coordenador@cps.sp.gov.br')->first();
+        $sala = Sala::where('id_etec', $coord->etecId())->first();
+
+        $this->actingAs($coord, 'sanctum')
+            ->postJson('/api/eventos', [
+                'titulo' => 'Hackathon ETEC',
+                'descricao' => 'Maratona de código',
+                'data_evento' => '2026-05-20',
+                'hora_inicio' => '08:00',
+                'hora_fim' => '12:00',
+                'id_sala' => $sala->id_sala,
+                'letivo' => true,
+            ])
+            ->assertCreated();
+
+        $this->assertDatabaseHas('eventos', ['titulo' => 'Hackathon ETEC']);
+
+        $this->actingAs($coord, 'sanctum')
+            ->postJson('/api/eventos', [
+                'titulo' => 'Evento Conflitante',
+                'data_evento' => '2026-05-20',
+                'hora_inicio' => '09:00',
+                'hora_fim' => '11:00',
+                'id_sala' => $sala->id_sala,
+            ])
+            ->assertStatus(422)
+            ->assertJsonValidationErrors('id_sala');
+    }
+
+    public function test_aluno_inscreve_e_cancela_em_evento(): void
+    {
+        $aluno = Usuario::where('email', 'aluno2@aluno.cps.sp.gov.br')->first();
+        $evento = Evento::where('titulo', 'Apresentação de TCC')->first();
+
+        $this->actingAs($aluno, 'sanctum')
+            ->postJson("/api/eventos/{$evento->id_evento}/inscrever")
+            ->assertCreated();
+
+        $this->assertDatabaseHas('inscricao_eventos', [
+            'id_evento' => $evento->id_evento,
+            'id_aluno' => $aluno->aluno->id_aluno,
+            'id_status' => Status::APROVADO,
+        ]);
+
+        $inscricao = $aluno->aluno->inscricoes()->where('id_evento', $evento->id_evento)->first();
+
+        $this->actingAs($aluno, 'sanctum')
+            ->patchJson("/api/inscricoes/{$inscricao->id_inscricao}/cancelar")
+            ->assertOk();
+
+        $this->assertDatabaseHas('inscricao_eventos', [
+            'id_inscricao' => $inscricao->id_inscricao,
+            'id_status' => Status::CANCELADO,
+        ]);
+    }
+
+    public function test_fluxo_aprovacao_solicitacao_evento_cria_evento_e_notifica(): void
+    {
+        $aluno = Usuario::where('email', 'aluno1@aluno.cps.sp.gov.br')->first();
+        $coord = Usuario::where('email', 'coordenador@cps.sp.gov.br')->first();
+        $sala = Sala::where('id_etec', $aluno->etecId())->first();
+
+        $this->actingAs($aluno, 'sanctum')
+            ->postJson('/api/solicitacoes-eventos', [
+                'titulo' => 'Oficina de Git',
+                'descricao' => 'Aprendendo versionamento',
+                'data_evento' => '2026-06-10',
+                'hora_inicio' => '14:00',
+                'hora_fim' => '16:00',
+                'id_sala' => $sala->id_sala,
+            ])
+            ->assertCreated();
+
+        $solicitacao = SolicitacaoEvento::where('titulo', 'Oficina de Git')->firstOrFail();
+
+        $this->actingAs($coord, 'sanctum')
+            ->patchJson("/api/solicitacoes-eventos/{$solicitacao->id_solicitacao_evento}/aprovar")
+            ->assertOk();
+
+        $this->assertDatabaseHas('solicitacoes_eventos', [
+            'id_solicitacao_evento' => $solicitacao->id_solicitacao_evento,
+            'id_status' => Status::APROVADO,
+        ]);
+        $this->assertDatabaseHas('eventos', ['titulo' => 'Oficina de Git']);
+        $this->assertDatabaseHas('notificacoes', [
+            'id_usuario' => $aluno->id_usuario,
+            'titulo' => 'Evento aprovado',
+        ]);
+    }
+
+    public function test_fluxo_solicitacao_publicacao_atualiza_pode_publicar(): void
+    {
+        $aluno = Usuario::where('email', 'aluno2@aluno.cps.sp.gov.br')->first();
+        $coord = Usuario::where('email', 'coordenador@cps.sp.gov.br')->first();
+
+        $this->actingAs($aluno, 'sanctum')->postJson('/api/solicitacoes-publicacao')->assertCreated();
+
+        $solicitacao = SolicitacaoPublicacao::where('id_aluno', $aluno->aluno->id_aluno)->firstOrFail();
+
+        $this->actingAs($coord, 'sanctum')
+            ->patchJson("/api/solicitacoes-publicacao/{$solicitacao->id_solicitacao}/aprovar")
+            ->assertOk();
+
+        $this->assertTrue($aluno->aluno->fresh()->pode_publicar);
+    }
+
+    public function test_grade_reclamacoes_notificacoes_e_salas_funcionam(): void
+    {
+        $coord = Usuario::where('email', 'coordenador@cps.sp.gov.br')->first();
+        $aluno = Usuario::where('email', 'aluno1@aluno.cps.sp.gov.br')->first();
+        $classe = Classe::first();
+        $dia = DiaSemana::first();
+        $materia = Materia::first();
+
+        // Grade horária
+        $this->actingAs($coord, 'sanctum')->postJson('/api/grade', [
+            'id_classe' => $classe->id_classe,
+            'id_dia_semana' => $dia->id_dia_semana,
+            'primeira_aula' => $materia->id_materia,
+            'segunda_aula' => $materia->id_materia,
+            'terceira_aula' => $materia->id_materia,
+            'quarta_aula' => $materia->id_materia,
+            'quinta_aula' => $materia->id_materia,
+            'sexta_aula' => $materia->id_materia,
+        ])->assertCreated();
+
+        $this->actingAs($aluno, 'sanctum')->getJson('/api/grade')->assertOk();
+
+        // Reclamação
+        $cat = CategoriaReclamacao::first();
+        $this->actingAs($aluno, 'sanctum')->postJson('/api/reclamacoes', [
+            'id_categoria' => $cat->id_categoria,
+            'descricao' => 'Ventilador da sala precisa de manutenção.',
+        ])->assertCreated();
+
+        $rec = Reclamacao::where('descricao', 'Ventilador da sala precisa de manutenção.')->firstOrFail();
+        $this->actingAs($coord, 'sanctum')->patchJson("/api/reclamacoes/{$rec->id_reclamacao}/responder", [
+            'resposta' => 'Manutenção agendada.',
+            'id_status' => Status::CONCLUIDO,
+        ])->assertOk();
+
+        // Notificação
+        $notif = Notificacao::where('id_usuario', $aluno->id_usuario)->firstOrFail();
+        $this->actingAs($aluno, 'sanctum')->patchJson("/api/notificacoes/{$notif->id_notificacao}/lida")->assertOk();
+        $this->assertTrue($notif->fresh()->visualizada);
+
+        // Salas
+        $this->actingAs($coord, 'sanctum')->getJson('/api/salas')->assertOk();
+    }
+}

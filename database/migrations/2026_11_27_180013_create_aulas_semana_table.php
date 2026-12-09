@@ -13,6 +13,8 @@ return new class extends Migration
             $table->foreignId('id_aula')->constrained('aulas', 'id_aula');
             $table->foreignId('id_dia_semana')->constrained('dias_semana', 'id_dia_semana');
             $table->foreignId('id_classe')->constrained('classes', 'id_classe');
+
+            $table->unique(['id_dia_semana', 'id_classe']);
         });
     }
 
