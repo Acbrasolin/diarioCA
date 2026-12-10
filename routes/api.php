@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\AlunoController;
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\CalendarioController;
 use App\Http\Controllers\CoordenadorController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\EventoController;
@@ -74,4 +75,10 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('/salas', [SalaController::class, 'index']);
     Route::post('/salas', [SalaController::class, 'store']);
     Route::delete('/salas/{sala}', [SalaController::class, 'destroy']);
+
+    // Calendário pessoal e da turma/turno
+    Route::get('/calendario', [CalendarioController::class, 'index']);
+    Route::post('/calendario', [CalendarioController::class, 'store']);
+    Route::patch('/calendario/{calendarioEvento}', [CalendarioController::class, 'update']);
+    Route::delete('/calendario/{calendarioEvento}', [CalendarioController::class, 'destroy']);
 });

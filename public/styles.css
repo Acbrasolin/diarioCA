@@ -1,4 +1,4 @@
-:root {
+﻿:root {
   --ink: #26334b;
   --muted: #8b97aa;
   --blue: #456fe1;
@@ -686,4 +686,153 @@ body {
   .coord-actions { width: 100%; }
   .action-button { flex: 1; }
   .stats-grid { grid-template-columns: repeat(2, 1fr); }
+
+/* ===== CalendÃ¡rio Integrado ===== */
+.calendar-view {
+  display: grid;
+  grid-template-columns: 1.6fr 1fr;
+  gap: 20px;
+  align-items: start;
 }
+
+.calendar-view[hidden] {
+  display: none;
+}
+
+.calendar-toolbar {
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.calendar-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.cal-nav-btn {
+  padding: 8px 12px;
+  width: auto;
+}
+
+.calendar-weekdays {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 6px;
+  margin-top: 14px;
+  text-align: center;
+  font-size: 11px;
+  font-weight: 700;
+  color: #6b7280;
+}
+
+.calendar-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.calendar-day {
+  min-height: 76px;
+  padding: 8px;
+  border-radius: 12px;
+  border: 1px solid #e5e7eb;
+  background: #ffffff;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: space-between;
+  cursor: pointer;
+  transition: border-color 0.15s, background 0.15s;
+}
+
+.calendar-day:hover {
+  border-color: #6366f1;
+  background: #f8fafc;
+}
+
+.calendar-day.other-month {
+  opacity: 0.45;
+}
+
+.calendar-day.today {
+  border-color: #4f46e5;
+  background: #eef2ff;
+}
+
+.calendar-day.selected {
+  border-color: #111827;
+  box-shadow: 0 0 0 2px rgba(79, 70, 229, 0.2);
+}
+
+.calendar-day-num {
+  font-weight: 700;
+  font-size: 13px;
+}
+
+.calendar-dots {
+  display: flex;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+
+.cal-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+}
+
+.cal-dot.pessoal { background: #3b82f6; }
+.cal-dot.turma { background: #ef4444; }
+.cal-dot.escola { background: #10b981; }
+
+.calendar-day-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 14px;
+}
+
+.cal-event-card {
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+  padding: 12px;
+  background: #fafafa;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.cal-event-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+.cal-event-actions {
+  display: flex;
+  gap: 6px;
+  margin-top: 4px;
+}
+
+.cal-event-actions button {
+  font-size: 12px;
+  padding: 4px 8px;
+  border-radius: 8px;
+  border: 1px solid #d1d5db;
+  background: #fff;
+  cursor: pointer;
+}
+
+.cal-event-actions button.danger {
+  color: #dc2626;
+  border-color: #fecaca;
+}
+
+@media (max-width: 960px) {
+  .calendar-view {
+    grid-template-columns: 1fr;
+  }

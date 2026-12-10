@@ -89,12 +89,88 @@
             <article class="quote-card"><span class="quote-mark">“</span><p>Pequenos passos todos os dias levam a grandes descobertas.</p><span class="quote-credit">UMA BOA SEMANA COMEÇA AQUI <i>✦</i></span><div class="quote-decoration">✳</div></article>
           </div>
         </section>
+
+        <section class="calendar-view" id="calendario-view" hidden>
+          <div class="panel calendar-main-panel">
+            <div class="panel-heading calendar-toolbar">
+              <div>
+                <p class="eyebrow">AGENDA INTEGRADA</p>
+                <h2 id="cal-month-title">Dezembro, 2026</h2>
+              </div>
+              <div class="calendar-controls">
+                <button type="button" class="outline-button cal-nav-btn" id="cal-prev" aria-label="Mês anterior">‹</button>
+                <button type="button" class="outline-button cal-nav-btn" id="cal-today">Hoje</button>
+                <button type="button" class="outline-button cal-nav-btn" id="cal-next" aria-label="Próximo mês">›</button>
+                <button type="button" class="primary-button" id="cal-new-btn">＋ Novo compromisso</button>
+              </div>
+            </div>
+
+            <div class="filters" id="cal-filters" role="tablist" aria-label="Filtrar calendário">
+              <button class="filter active" data-cal-filter="all" role="tab" aria-selected="true">Tudo</button>
+              <button class="filter" data-cal-filter="pessoal" role="tab" aria-selected="false"><i class="filter-dot public-dot"></i>Pessoal</button>
+              <button class="filter" data-cal-filter="turma" role="tab" aria-selected="false"><i class="filter-dot class-dot"></i>Turma / Turno</button>
+              <button class="filter" data-cal-filter="escola" role="tab" aria-selected="false">Eventos da Escola</button>
+            </div>
+
+            <div class="calendar-weekdays">
+              <span>DOM</span><span>SEG</span><span>TER</span><span>QUA</span><span>QUI</span><span>SEX</span><span>SÁB</span>
+            </div>
+            <div class="calendar-grid" id="cal-grid"></div>
+          </div>
+
+          <aside class="panel calendar-side-panel">
+            <div class="panel-heading">
+              <div>
+                <p class="eyebrow">COMPROMISSOS DO DIA</p>
+                <h3 id="cal-selected-date-title">Selecione um dia</h3>
+              </div>
+              <span class="type-label" id="cal-turma-perm-badge"></span>
+            </div>
+            <div class="calendar-day-list" id="cal-day-list"></div>
+          </aside>
+        </section>
+
         <footer class="footer"><span>© 2026 Diário CA</span><span>Feito para aproximar a nossa comunidade <i>♥</i></span><a href="#ajuda">Precisa de ajuda?</a></footer>
       </div>
     </main>
   </div>
 
   <div class="modal-backdrop" id="modal" aria-hidden="true"><section class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title"><button class="modal-close" id="modal-close" aria-label="Fechar">×</button><span class="modal-symbol">⌑</span><p class="eyebrow">ESPAÇOS DA ESCOLA</p><h2 id="modal-title">Solicitar uma reserva</h2><p class="modal-intro">Conte o que você precisa e a coordenação vai analisar seu pedido.</p><form id="reservation-form"><label>Espaço<select required><option value="">Escolha um espaço</option><option>Laboratório de Ciências</option><option>Auditório</option><option>Biblioteca</option><option>Sala de estudos</option></select></label><div class="form-row"><label>Data<input type="date" required value="2026-11-18"></label><label>Horário<select required><option>10:00 – 11:30</option><option>13:30 – 15:00</option><option>15:00 – 16:30</option></select></label></div><label>Para que você precisa do espaço?<textarea required placeholder="Descreva brevemente seu objetivo..." rows="3"></textarea></label><button class="primary-button submit-button" type="submit">Enviar solicitação <span>→</span></button><p class="form-note">Sua solicitação ficará pendente até a aprovação da coordenação.</p></form></section></div>
+  <div class="modal-backdrop" id="calendar-modal" aria-hidden="true">
+    <section class="modal" role="dialog" aria-modal="true" aria-labelledby="calendar-modal-title">
+      <button class="modal-close" id="cal-modal-close" aria-label="Fechar">×</button>
+      <span class="modal-symbol">▦</span>
+      <p class="eyebrow">CALENDÁRIO</p>
+      <h2 id="calendar-modal-title">Novo compromisso</h2>
+      <form id="calendar-form">
+        <input type="hidden" id="cal-event-id" value="">
+        <label>Tipo de calendário
+          <select id="cal-event-type" required>
+            <option value="pessoal">Calendário Pessoal</option>
+            <option value="turma">Calendário da Turma / Turno</option>
+          </select>
+        </label>
+        <label>Título
+          <input type="text" id="cal-event-title" maxlength="120" required placeholder="Ex: Estudar para prova de Redes">
+        </label>
+        <div class="form-row">
+          <label>Data
+            <input type="date" id="cal-event-date" required>
+          </label>
+          <label>Início
+            <input type="time" id="cal-event-start">
+          </label>
+          <label>Fim
+            <input type="time" id="cal-event-end">
+          </label>
+        </div>
+        <label>Descrição (opcional)
+          <textarea id="cal-event-desc" rows="3" placeholder="Detalhes, sala ou observações"></textarea>
+        </label>
+        <button class="primary-button submit-button" type="submit">Salvar compromisso <span>→</span></button>
+      </form>
+    </section>
+  </div>
   <div class="toast" id="toast" role="status"></div>
   <script src="app.js"></script>
 </body>
