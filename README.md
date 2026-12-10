@@ -1,17 +1,177 @@
-# Diário CA
+# Diário CA — Portal Escolar
 
-Primeiro protótipo visual do portal escolar, feito com HTML, CSS e JavaScript puros.
+Aplicação web para gestão acadêmica e comunicação escolar (ETEC), construída com **Laravel 13**, autenticação via **Laravel Sanctum** e interface frontend estática em HTML, CSS e JavaScript vanilla.
 
-## Como abrir
+---
 
-Abra `index.html` em um navegador. Não é necessário instalar dependências ou iniciar um servidor.
+## Sumário
 
-## O que já aparece no protótipo
+- [Visão Geral](#visão-geral)
+- [Tecnologias Utilizadas](#tecnologias-utilizadas)
+- [Pré-requisitos](#pré-requisitos)
+- [Instalação e Inicialização](#instalação-e-inicialização)
+- [Perfis de Acesso e Funcionalidades](#perfis-de-acesso-e-funcionalidades)
+- [Estrutura do Projeto](#estrutura-do-projeto)
+- [Principais Endpoints da API](#principais-endpoints-da-api)
+- [Testes](#testes)
 
-- Painel inicial do aluno com agenda semanal e resumo da rotina.
-- Mural único com filtros para avisos, eventos públicos e eventos da turma.
-- Ação demonstrativa de inscrição em eventos.
-- Formulário visual de solicitação de reserva de espaços.
-- Layout responsivo para telas menores.
+---
 
-Os dados e ações são demonstrativos. As solicitações, inscrições, perfis de acesso e calendário ainda não estão conectados a um servidor ou banco de dados.
+## Visão Geral
+
+O **Diário CA** centraliza a rotina escolar entre **Alunos**, **Coordenadores** e **Coordenador Geral**, oferecendo controle de eventos, inscrições, reservas de espaços, autorizações de publicação, grade horária semanal, salas físicas, reclamações/suporte e notificações.
+
+---
+
+## Tecnologias Utilizadas
+
+- **Backend:** PHP `^8.3`, Laravel `^13.17`, Laravel Sanctum `^4.0`
+- **Banco de Dados:** SQLite (padrão local em `database/database.sqlite`, configurável via `.env`)
+- **Frontend:** HTML5, CSS3, JavaScript (servido diretamente de `public/`)
+- **Build / Dev Tools:** Vite `^8.0`, Tailwind CSS `^4.0`, PHPUnit `^12.5`, Laravel Pint
+
+---
+
+## Pré-requisitos
+
+- **PHP 8.3+** (com extensões padrão do Laravel: `pdo_sqlite`, `mbstring`, `openssl`, `fileinfo`, etc.)
+- **Composer**
+- **Node.js e npm** *(opcional — necessário apenas caso utilize os scripts do Vite)*
+
+---
+
+## Instalação e Inicialização
+
+1. **Clone o repositório e acesse a pasta do projeto:**
+   ```bash
+   git clone <url-do-repositorio>
+   cd diarioCA
+   ```
+
+2. **Instale as dependências PHP:**
+   ```bash
+   composer install
+   ```
+
+3. **Configure o arquivo de ambiente:**
+   ```bash
+   cp .env.example .env
+   ```
+   *(No Windows PowerShell: `Copy-Item .env.example .env`)*
+
+4. **Gere a chave da aplicação:**
+   ```bash
+   php artisan key:generate
+   ```
+
+5. **Crie o banco SQLite, execute as migrations e popule os dados iniciais:**
+   ```bash
+   # Windows PowerShell
+   New-Item -ItemType File -Path database/database.sqlite -Force | Out-Null
+
+   # Linux / macOS
+   touch database/database.sqlite
+
+   php artisan migrate --seed
+   ```
+
+6. **Inicie o servidor local:**
+   ```bash
+   php artisan serve
+   ```
+
+7. **Acesse no navegador:**
+   - **URL principal:** `http://127.0.0.1:8000` (redireciona automaticamente para `/login.html`)
+
+> **Atalho:** O `composer.json` também disponibiliza o script `composer setup` para automatizar a configuração inicial.
+
+### Credenciais de Exemplo (Seeders)
+
+Após executar `php artisan migrate --seed`, você pode testar o sistema com os usuários criados em `database/seeders/UsuariosSeeder.php`:
+
+| Perfil | E-mail | Senha |
+| :--- | :--- | :--- |
+| **Coordenador Geral** | `geral@cps.sp.gov.br` | `password` |
+| **Coordenador de Curso (DS)** | `coordenador@cps.sp.gov.br` | `123456` |
+
+---
+
+## Perfis de Acesso e Funcionalidades
+
+### Aluno (`public/index.html`)
+- Cadastro público de conta com seleção de classe (`/cadastro`)
+- Visualização do dashboard inicial (`/inicio`)
+- Consulta de eventos e realização/cancelamento de inscrições
+- Consulta da grade horária semanal
+- Abertura e acompanhamento de reclamações/suporte
+- Visualização e marcação de notificações como lidas
+
+### Coordenador (`public/coordenador.html`)
+- Gestão de eventos (criação, visualização e exclusão) e atualização de status de inscrições
+- Aprovação ou recusa de solicitações de eventos/reservas de espaço
+- Aprovação ou recusa de solicitações de autorização de publicação
+- Cadastro e consulta da grade horária semanal
+- Gestão de salas físicas
+- Resposta a reclamações/suporte
+
+### Coordenador Geral (`public/coordenador-geral.html`)
+- Todas as permissões de coordenação
+- Gestão e cadastro de novos coordenadores e consulta de catálogos (`/coordenadores`)
+
+---
+
+## Estrutura do Projeto
+
+```text
+diarioCA/
+├── app/
+│   ├── Http/Controllers/   # Controllers da API REST
+│   └── Models/             # Models Eloquent (Usuario, Evento, Classe, Sala, etc.)
+├── database/
+│   ├── migrations/         # Estrutura das tabelas do banco
+│   └── seeders/            # Seeders de cursos, catálogos, usuários e movimentações
+├── public/                 # Frontend estático (login.html, index.html, coordenador*.html, JS/CSS)
+├── routes/
+│   ├── api.php             # Rotas da API (/api/*) protegidas por Sanctum
+│   └── web.php             # Redirecionamento da raiz (/) para /login.html
+└── tests/
+    └── Feature/            # Testes automatizados (PortalEscolarTest.php)
+```
+
+---
+
+## Principais Endpoints da API
+
+Todas as rotas abaixo estão prefixadas em `/api` (definidas em `routes/api.php`).
+
+### Rotas Públicas
+- `POST /api/login` — Autenticação (retorna token Sanctum)
+- `GET /api/cadastro/classes` — Lista classes disponíveis para cadastro
+- `POST /api/cadastro` — Cadastro de novo aluno
+
+### Rotas Protegidas (`auth:sanctum`)
+- `GET /api/me` e `POST /api/logout` — Dados do usuário autenticado e logout
+- `GET /api/inicio` — Dados do dashboard
+- `GET/POST/DELETE /api/eventos` e `GET /api/eventos/{evento}` — Gestão de eventos
+- `GET /api/inscricoes`, `POST /api/eventos/{evento}/inscrever`, `PATCH /api/inscricoes/{inscricao}/cancelar` — Inscrições em eventos
+- `GET/POST /api/solicitacoes-eventos`, `PATCH .../aprovar`, `PATCH .../recusar` — Solicitações de eventos/espaços
+- `GET/POST /api/solicitacoes-publicacao`, `PATCH .../aprovar`, `PATCH .../recusar` — Autorizações de publicação
+- `GET/POST /api/grade` — Grade horária semanal
+- `GET/POST/DELETE /api/salas` — Salas físicas
+- `GET/POST /api/reclamacoes`, `PATCH /api/reclamacoes/{reclamacao}/responder` — Reclamações e suporte
+- `GET /api/notificacoes`, `PATCH /api/notificacoes/todas-lidas`, `PATCH /api/notificacoes/{notificacao}/lida` — Notificações
+- `GET/POST /api/coordenadores` e `GET /api/coordenadores/catalogos` — Gestão de coordenadores (Coordenador Geral)
+
+---
+
+## Testes
+
+Para executar a suíte de testes automatizados:
+
+```bash
+php artisan test
+```
+ou
+```bash
+composer test
+```
