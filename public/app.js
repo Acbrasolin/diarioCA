@@ -252,7 +252,10 @@ document.querySelector('#logout-btn')?.addEventListener('click', async () => {
 });
 
 document.querySelector('#menu-toggle').addEventListener('click', () => document.querySelector('#sidebar').classList.toggle('open'));
-document.querySelectorAll('.nav-item').forEach(link => link.addEventListener('click', () => {
+document.querySelectorAll('.nav-item').forEach(link => link.addEventListener('click', e => {
+  if (link.dataset.page === 'Calendário') {
+    e.preventDefault();
+  }
   document.querySelectorAll('.nav-item').forEach(item => item.classList.remove('active'));
   link.classList.add('active');
   document.querySelector('#current-page').textContent = link.dataset.page;
@@ -266,9 +269,14 @@ document.querySelectorAll('.nav-item').forEach(link => link.addEventListener('cl
 }));
 
 // ===== Calendário Pessoal, Turma/Turno & Integração com Início =====
+function hojeLocalISO() {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
+
 const calState = {
   cursor: new Date(),
-  selectedDate: new Date().toISOString().slice(0, 10),
+  selectedDate: hojeLocalISO(),
   filter: 'all',
   pessoal: [],
   turma: [],
@@ -363,7 +371,7 @@ function atualizarResumoCalendarioInicio(data) {
     })),
   ].sort((a, b) => (a.data + a.hora).localeCompare(b.data + b.hora));
 
-  const hojeStr = new Date().toISOString().slice(0, 10);
+  const hojeStr = hojeLocalISO();
   const proximos = todos.filter(e => e.data >= hojeStr);
 
   // Atualiza stat-card "Próximo compromisso"
@@ -385,6 +393,31 @@ function atualizarResumoCalendarioInicio(data) {
   const mesNome = hoje.toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' });
   const h3 = weekCard.querySelector('.card-heading h3');
   if (h3) h3.textContent = mesNome.charAt(0).toUpperCase() + mesNome.slice(1);
+
+  const weekStrip = weekCard.querySelector('.week-strip');
+  if (weekStrip) {
+    const diasNomes = ['DOM', 'SEG', 'TER', 'QUA', 'QUI', 'SEX', 'SÁB'];
+    const inicioSemana = new Date(hoje);
+    const diffSeg = (hoje.getDay() + 6) % 7;
+    inicioSemana.setDate(hoje.getDate() - diffSeg);
+    weekStrip.innerHTML = '';
+    for (let i = 0; i < 7; i++) {
+      const d = new Date(inicioSemana);
+      d.setDate(inicioSemana.getDate() + i);
+      const dStr = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+      const temEvento = todos.some(ev => ev.data === dStr);
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'day' + (dStr === hojeStr ? ' today' : '');
+      btn.innerHTML = `<small>${diasNomes[d.getDay()]}</small><b>${d.getDate()}</b>${temEvento ? '<i></i>' : ''}`;
+      btn.addEventListener('click', () => {
+        calState.selectedDate = dStr;
+        calState.cursor = new Date(d.getFullYear(), d.getMonth(), 1);
+        document.querySelector('.nav-item[data-page="Calendário"]')?.click();
+      });
+      weekStrip.appendChild(btn);
+    }
+  }
 
   const previews = weekCard.querySelectorAll('.agenda-preview');
   previews.forEach((el, idx) => {
@@ -438,7 +471,7 @@ function renderCalendario() {
 
   const firstDay = new Date(year, month, 1).getDay();
   const daysInMonth = new Date(year, month + 1, 0).getDate();
-  const todayStr = new Date().toISOString().slice(0, 10);
+  const todayStr = hojeLocalISO();
   const eventos = normalizarEventosCalendario();
 
   for (let i = 0; i < firstDay; i++) {
@@ -590,7 +623,7 @@ document.querySelector('#cal-next')?.addEventListener('click', () => {
 });
 document.querySelector('#cal-today')?.addEventListener('click', () => {
   calState.cursor = new Date();
-  calState.selectedDate = new Date().toISOString().slice(0, 10);
+  calState.selectedDate = hojeLocalISO();
   renderCalendario();
   renderDiaSelecionado();
 });

@@ -1,4 +1,4 @@
-﻿:root {
+:root {
   --ink: #26334b;
   --muted: #8b97aa;
   --blue: #456fe1;
@@ -686,6 +686,7 @@ body {
   .coord-actions { width: 100%; }
   .action-button { flex: 1; }
   .stats-grid { grid-template-columns: repeat(2, 1fr); }
+}
 
 /* ===== CalendÃ¡rio Integrado ===== */
 .calendar-view {
