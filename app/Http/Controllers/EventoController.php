@@ -17,13 +17,24 @@ class EventoController extends Controller
         $usuario = $request->user();
         $etecId = $usuario->etecId();
 
-        $eventos = Evento::with(['classe.ano', 'classe.curso', 'classe.periodo', 'sala', 'criador'])
+        $eventos = Evento::with([
+            'classe.ano',
+            'classe.curso',
+            'classe.periodo',
+            'sala',
+            'criador.aluno.classe.curso',
+            'criador.coordenador.curso',
+            'coordenador.usuario',
+        ])
             ->when($etecId, function ($query) use ($etecId) {
                 $query->where(function ($q) use ($etecId) {
                     $q->whereNull('id_classe')
                         ->orWhereHas('classe', fn ($c) => $c->where('id_etec', $etecId));
                 });
             })
+            ->when($request->boolean('com_sala'), fn ($q) => $q->whereNotNull('id_sala'))
+            ->when($request->filled('id_sala'), fn ($q) => $q->where('id_sala', $request->id_sala))
+            ->when($request->filled('data_evento'), fn ($q) => $q->whereDate('data_evento', $request->data_evento))
             ->when($request->filled('id_classe'), fn ($q) => $q->where('id_classe', $request->id_classe))
             ->when($request->filled('busca'), function ($q) use ($request) {
                 $termo = '%'.$request->busca.'%';
@@ -96,7 +107,7 @@ class EventoController extends Controller
 
         return response()->json([
             'message' => 'Evento criado com sucesso.',
-            'evento' => $evento->load(['classe', 'sala', 'criador']),
+            'evento' => $evento->load(['classe', 'sala', 'criador', 'coordenador.usuario']),
         ], 201);
     }
 

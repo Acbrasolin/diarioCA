@@ -67,6 +67,8 @@ function solicitacaoCard(solicitacao) {
   const aluno = solicitacao.aluno?.usuario?.email || 'Aluno não identificado';
   const curso = solicitacao.aluno?.classe?.curso?.descritivo || solicitacao.classe?.curso?.descritivo || 'Turma';
   const sala = solicitacao.sala?.descritivo || 'Local a definir';
+  const aprovador = solicitacao.coordenador?.usuario?.email;
+  const rotuloAprovador = solicitacao.id_status === STATUS.RECUSADO ? 'Recusado por' : 'Aprovado por';
 
   return `
     <article class="coord-item">
@@ -82,6 +84,7 @@ function solicitacaoCard(solicitacao) {
           <span><b>Data</b> ${formatarData(solicitacao.data_evento)}</span>
           <span><b>Horário</b> ${escapeHtml(horario(solicitacao))}</span>
           <span><b>Local</b> ${escapeHtml(sala)}</span>
+          ${aprovador && !pendente ? `<span><b>${rotuloAprovador}</b> ${escapeHtml(aprovador)}</span>` : ''}
         </div>
       </div>
       ${pendente ? `
@@ -159,6 +162,9 @@ async function responderSolicitacao(id, acao) {
   const solicitacao = solicitacoes.find((s) => String(s.id_solicitacao_evento) === String(id));
   if (solicitacao) {
     solicitacao.id_status = acao === 'aprovar' ? STATUS.APROVADO : STATUS.RECUSADO;
+    if (dados.solicitacao?.coordenador) {
+      solicitacao.coordenador = dados.solicitacao.coordenador;
+    }
   }
 
   renderizar();

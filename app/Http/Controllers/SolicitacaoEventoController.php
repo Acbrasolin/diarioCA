@@ -19,13 +19,27 @@ class SolicitacaoEventoController extends Controller
         $usuario = $request->user();
 
         if ($usuario->isAluno()) {
-            $solicitacoes = SolicitacaoEvento::with(['sala', 'classe.curso', 'status', 'coordenador.usuario'])
+            $solicitacoes = SolicitacaoEvento::with([
+                'aluno.usuario',
+                'aluno.classe.curso',
+                'sala',
+                'classe.curso',
+                'status',
+                'coordenador.usuario',
+            ])
                 ->where('id_aluno', $usuario->aluno->id_aluno)
                 ->orderByDesc('data_solicitacao')
                 ->get();
         } else {
             $coord = $usuario->coordenador;
-            $solicitacoes = SolicitacaoEvento::with(['aluno.usuario', 'aluno.classe.curso', 'sala', 'classe.curso', 'status'])
+            $solicitacoes = SolicitacaoEvento::with([
+                'aluno.usuario',
+                'aluno.classe.curso',
+                'sala',
+                'classe.curso',
+                'status',
+                'coordenador.usuario',
+            ])
                 ->whereHas('aluno.classe', function ($q) use ($coord) {
                     $q->where('id_etec', $coord->id_etec);
                     if ($coord->id_curso !== null) {
@@ -152,8 +166,8 @@ class SolicitacaoEventoController extends Controller
 
         return response()->json([
             'message' => 'Solicitação aprovada e evento criado no calendário.',
-            'solicitacao' => $solicitacao->fresh('status'),
-            'evento' => $evento,
+            'solicitacao' => $solicitacao->fresh(['status', 'coordenador.usuario', 'sala', 'aluno.usuario']),
+            'evento' => $evento->load(['sala', 'criador', 'coordenador.usuario']),
         ]);
     }
 
@@ -184,7 +198,7 @@ class SolicitacaoEventoController extends Controller
 
         return response()->json([
             'message' => 'Solicitação recusada.',
-            'solicitacao' => $solicitacao->fresh('status'),
+            'solicitacao' => $solicitacao->fresh(['status', 'coordenador.usuario', 'sala', 'aluno.usuario']),
         ]);
     }
 }

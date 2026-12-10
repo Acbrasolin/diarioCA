@@ -313,4 +313,54 @@ class PortalEscolarTest extends TestCase
         // Salas
         $this->actingAs($coord, 'sanctum')->getJson('/api/salas')->assertOk();
     }
+
+    public function test_tela_reservas_e_endpoints_retornam_horarios_solicitante_e_aprovador(): void
+    {
+        $this->assertFileExists(public_path('reservas.html'));
+        $this->assertFileExists(public_path('reservas.js'));
+
+        $aluno = Usuario::where('email', 'aluno1@aluno.cps.sp.gov.br')->first();
+        $coord = Usuario::where('email', 'coordenador@cps.sp.gov.br')->first();
+        $sala = Sala::where('id_etec', $aluno->etecId())->first();
+
+        $this->actingAs($aluno, 'sanctum')
+            ->postJson('/api/solicitacoes-eventos', [
+                'titulo' => 'Ensaio da Feira',
+                'descricao' => 'Preparação dos estandes',
+                'data_evento' => '2026-07-15',
+                'hora_inicio' => '13:30',
+                'hora_fim' => '15:00',
+                'id_sala' => $sala->id_sala,
+            ])
+            ->assertCreated();
+
+        $solicitacao = SolicitacaoEvento::where('titulo', 'Ensaio da Feira')->firstOrFail();
+
+        $aprovacao = $this->actingAs($coord, 'sanctum')
+            ->patchJson("/api/solicitacoes-eventos/{$solicitacao->id_solicitacao_evento}/aprovar")
+            ->assertOk();
+
+        $aprovacao->assertJsonPath('solicitacao.coordenador.usuario.email', 'coordenador@cps.sp.gov.br');
+
+        $eventosResp = $this->actingAs($aluno, 'sanctum')
+            ->getJson('/api/eventos?com_sala=1')
+            ->assertOk();
+
+        $eventoCriado = collect($eventosResp->json('eventos'))->firstWhere('titulo', 'Ensaio da Feira');
+        $this->assertNotNull($eventoCriado);
+        $this->assertSame('13:30', $eventoCriado['hora_inicio']);
+        $this->assertSame('15:00', $eventoCriado['hora_fim']);
+        $this->assertSame('aluno1@aluno.cps.sp.gov.br', $eventoCriado['criador']['email']);
+        $this->assertSame('coordenador@cps.sp.gov.br', $eventoCriado['coordenador']['usuario']['email']);
+        $this->assertSame($sala->descritivo, $eventoCriado['sala']['descritivo']);
+
+        $solResp = $this->actingAs($coord, 'sanctum')
+            ->getJson('/api/solicitacoes-eventos')
+            ->assertOk();
+
+        $solItem = collect($solResp->json())->firstWhere('titulo', 'Ensaio da Feira');
+        $this->assertNotNull($solItem);
+        $this->assertSame('aluno1@aluno.cps.sp.gov.br', $solItem['aluno']['usuario']['email']);
+        $this->assertSame('coordenador@cps.sp.gov.br', $solItem['coordenador']['usuario']['email']);
+    }
 }

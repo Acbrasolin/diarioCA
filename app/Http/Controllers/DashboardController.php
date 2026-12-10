@@ -64,7 +64,7 @@ class DashboardController extends Controller
                 ->whereIn('id_status', [Status::PENDENTE, Status::APROVADO])
                 ->pluck('id_evento');
 
-            $minhaReserva = SolicitacaoEvento::with(['sala', 'status'])
+            $minhaReserva = SolicitacaoEvento::with(['sala', 'status', 'coordenador.usuario'])
                 ->where('id_aluno', $aluno->id_aluno)
                 ->latest('data_solicitacao')
                 ->first();

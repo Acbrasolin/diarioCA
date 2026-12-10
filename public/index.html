@@ -23,15 +23,15 @@
         <a href="#inicio" class="nav-item active" data-page="Início"><span class="nav-icon">⌂</span>Início</a>
         <a href="#mural" class="nav-item" data-page="Mural"><span class="nav-icon">▤</span>Mural <span class="nav-count">3</span></a>
         <a href="#calendario" class="nav-item" data-page="Calendário"><span class="nav-icon">▦</span>Calendário</a>
-        <a href="#reservas" class="nav-item" data-page="Reservar espaço"><span class="nav-icon">⌑</span>Reservar espaço</a>
+        <a href="/reservas.html" class="nav-item" data-page="Reservar espaço"><span class="nav-icon">⌑</span>Reservar espaço</a>
       </nav>
       <p class="nav-caption secondary-caption">ACESSO RÁPIDO</p>
       <nav class="main-nav">
         <a href="#eventos" class="nav-item" data-page="Meus eventos"><span class="nav-icon">♡</span>Meus eventos</a>
-        <a href="#ajuda" class="nav-item" data-page="Ajuda e suporte"><span class="nav-icon">?</span>Ajuda e suporte</a>
+        <a href="/ajuda.html" class="nav-item" data-page="Ajuda e suporte"><span class="nav-icon">?</span>Ajuda e suporte</a>
       </nav>
       <div class="sidebar-bottom">
-        <div class="help-card"><span class="help-spark">✳</span><strong>Precisa de ajuda?</strong><p>Estamos aqui para facilitar sua rotina escolar.</p><a href="#ajuda">Fale com a coordenação <span>↗</span></a></div>
+        <div class="help-card"><span class="help-spark">✳</span><strong>Precisa de ajuda?</strong><p>Estamos aqui para facilitar sua rotina escolar.</p><a href="/ajuda.html">Fale com a coordenação <span>↗</span></a></div>
         <button class="profile" type="button"><span class="avatar">SL</span><span class="profile-info"><b>Sophia Lima</b><small>Aluna · 2º A</small></span><span class="more">···</span></button>
       </div>
     </aside>
@@ -71,9 +71,9 @@
         </section>
 
         <section class="content-grid">
-          <article class="panel mural-panel" id="mural">
+            <article class="panel mural-panel" id="mural">
             <div class="panel-heading"><div><p class="eyebrow">FIQUE POR DENTRO</p><h2>Mural da escola <span class="new-pill">3 novas</span></h2></div><button class="round-arrow" aria-label="Ver mural completo">↗</button></div>
-            <div class="filters" role="tablist" aria-label="Filtrar mural"><button class="filter active" data-filter="all" role="tab" aria-selected="true">Tudo <span>5</span></button><button class="filter" data-filter="notice" role="tab" aria-selected="false">Avisos</button><button class="filter" data-filter="public" role="tab" aria-selected="false"><i class="filter-dot public-dot"></i>Eventos públicos</button><button class="filter" data-filter="class" role="tab" aria-selected="false"><i class="filter-dot class-dot"></i>Minha turma</button></div>
+            <div class="filters" role="tablist" aria-label="Filtrar mural"><button class="filter active" data-filter="all" role="tab" aria-selected="true">Tudo <span>5</span></button><button class="filter" data-filter="notice" role="tab" aria-selected="false">Avisos</button><button class="filter" data-filter="public" role="tab" aria-selected="false"><i class="filter-dot public-dot"></i>Eventos públicos</button><button class="filter" data-filter="class" role="tab" aria-selected="false"><i class="filter-dot class-dot"></i>Minha turma</button><button class="filter" data-filter="joined" role="tab" aria-selected="false">Meus inscritos</button></div>
             <div class="feed" id="feed">
               <article class="feed-item" data-kind="notice"><div class="feed-icon notice-icon">✳</div><div class="feed-body"><div class="feed-meta"><span class="type-label notice-label">AVISO</span><span>Há 25 min</span><span class="unread"></span></div><h3>Inscrições para a Feira de Ciências abertas!</h3><p>Monte sua equipe e inscreva seu projeto até o dia 20 de novembro.</p><div class="feed-footer"><span class="author-avatar coord-avatar">C</span><span>Coordenação</span><button class="inline-link">Ver detalhes <span>→</span></button></div></div></article>
               <article class="feed-item" data-kind="public"><div class="feed-icon event-icon">✦</div><div class="feed-body"><div class="feed-meta"><span class="type-label public-label">EVENTO · TODA A ESCOLA</span><span>Ontem</span></div><h3>Mostra cultural: vozes e ideias</h3><p>Uma tarde para compartilhar talentos, projetos e histórias da nossa comunidade.</p><div class="feed-footer"><span class="feed-date"><b>21</b><small>NOV</small></span><span class="event-place">Sábado · 14:00 <i>·</i> Auditório</span><button class="join-button" data-event="Mostra cultural">Inscrever-se <span>＋</span></button></div></div></article>
@@ -85,11 +85,11 @@
             <button class="show-more" id="show-more">Ver todas as publicações <span>↓</span></button>
           </article>
           <div class="right-column">
-            <article class="panel reservation-panel" id="reservas"><div class="panel-heading"><div><p class="eyebrow">ESPAÇOS DA ESCOLA</p><h2>Minha reserva</h2></div><span class="status-dot"></span></div><div class="reservation-room"><div class="room-illustration"><span>▤</span><i></i></div><div><span class="approved-label">● CONFIRMADA</span><h3>Laboratório de Ciências</h3><p>Quinta, 13 nov <i>·</i> 15:00–16:30</p></div></div><button class="outline-button" id="reservation-details">Ver detalhes da reserva <span>→</span></button><button class="reserve-link" id="reserve-open-2">＋ Solicitar novo espaço</button></article>
+            <article class="panel reservation-panel" id="reservas"><div class="panel-heading"><div><p class="eyebrow">ESPAÇOS DA ESCOLA</p><h2>Minha reserva</h2></div><span class="status-dot" id="res-status-dot"></span></div><div class="reservation-room"><div class="room-illustration"><span>▤</span><i></i></div><div><span class="approved-label" id="res-status-label">● CARREGANDO</span><h3 id="res-room-name">Consultando reserva...</h3><p id="res-room-meta">Aguarde um instante</p></div></div><button class="outline-button" id="reservation-details">Gerenciar e ver salas reservadas <span>→</span></button><button class="reserve-link" id="reserve-open-2">＋ Solicitar novo espaço</button></article>
             <article class="quote-card"><span class="quote-mark">“</span><p>Pequenos passos todos os dias levam a grandes descobertas.</p><span class="quote-credit">UMA BOA SEMANA COMEÇA AQUI <i>✦</i></span><div class="quote-decoration">✳</div></article>
           </div>
         </section>
-        <footer class="footer"><span>© 2026 Diário CA</span><span>Feito para aproximar a nossa comunidade <i>♥</i></span><a href="#ajuda">Precisa de ajuda?</a></footer>
+        <footer class="footer"><span>© 2026 Diário CA</span><span>Feito para aproximar a nossa comunidade <i>♥</i></span><a href="/ajuda.html">Precisa de ajuda?</a></footer>
       </div>
     </main>
   </div>

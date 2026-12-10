@@ -172,6 +172,33 @@ async function carregarDashboard() {
   if (isAluno && data.dados_aluno) {
     if (statCards[1]) statCards[1].innerHTML = `${String(data.dados_aluno.total_inscricoes).padStart(2, '0')} <span>eventos</span>`;
     if (statCards[3]) statCards[3].innerHTML = `${String(data.dados_aluno.total_reservas).padStart(2, '0')} <span>enviadas</span>`;
+
+    const resLabel = document.querySelector('#res-status-label');
+    const resRoom = document.querySelector('#res-room-name');
+    const resMeta = document.querySelector('#res-room-meta');
+    const reserva = data.dados_aluno.minha_reserva;
+
+    if (resLabel && resRoom && resMeta) {
+      if (reserva) {
+        const statusDesc = (reserva.status?.descritivo || 'Pendente').toUpperCase();
+        const [ano, mes, dia] = String(reserva.data_evento || '').split('-');
+        const dataFmt = ano && mes && dia ? `${dia}/${mes}/${ano}` : reserva.data_evento;
+        const horaIni = reserva.hora_inicio ? reserva.hora_inicio.slice(0, 5) : '';
+        const horaFim = reserva.hora_fim ? reserva.hora_fim.slice(0, 5) : '';
+        const horarioTxt = horaIni ? (horaFim ? `${horaIni}–${horaFim}` : horaIni) : 'Dia todo';
+        const aprovador = reserva.coordenador?.usuario?.email;
+
+        resLabel.textContent = `● ${statusDesc}`;
+        resRoom.textContent = reserva.sala?.descritivo || reserva.titulo || 'Espaço solicitado';
+        resMeta.textContent = aprovador
+          ? `${dataFmt} · ${horarioTxt} · Por ${aprovador}`
+          : `${dataFmt} · ${horarioTxt}`;
+      } else {
+        resLabel.textContent = '● SEM RESERVAS';
+        resRoom.textContent = 'Nenhuma solicitação enviada';
+        resMeta.textContent = 'Veja as salas disponíveis ou solicite um espaço.';
+      }
+    }
   }
 
   renderEventos(data.eventos, data.dados_aluno?.inscricoes_ids || [], isAluno);
@@ -205,6 +232,9 @@ const closeModal = () => {
 };
 
 document.querySelectorAll('#reserve-open, #reserve-open-2').forEach(button => button.addEventListener('click', openModal));
+document.querySelector('#reservation-details')?.addEventListener('click', () => {
+  window.location.href = '/reservas.html';
+});
 document.querySelector('#modal-close').addEventListener('click', closeModal);
 modal.addEventListener('click', event => { if (event.target === modal) closeModal(); });
 document.addEventListener('keydown', event => { if (event.key === 'Escape' && modal.classList.contains('open')) closeModal(); });
@@ -241,6 +271,7 @@ document.querySelector('#reservation-form').addEventListener('submit', async eve
   closeModal();
   form.reset();
   showToast(data.message || 'Solicitação enviada para a coordenação.');
+  await carregarDashboard();
 });
 
 document.querySelector('#logout-btn')?.addEventListener('click', async () => {

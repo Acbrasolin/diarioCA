@@ -1,0 +1,254 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#f5f8ff" />
+  <title>Reservar espaço — Diário CA</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar">
+      <a class="brand" href="/index.html" id="brand-link" aria-label="Diário CA, início">
+        <span class="brand-mark"><span></span><i></i></span>
+        <span class="brand-name">diário<span>CA</span><small>PORTAL ESCOLAR</small></span>
+      </a>
+      <div class="school-chip"><span class="school-dot"></span><span>Etec Professor Camargo Aranha<small>Portal escolar</small></span><span class="chevron">⌄</span></div>
+      <p class="nav-caption" id="nav-caption">MENU PRINCIPAL</p>
+      <nav class="main-nav" id="sidebar-nav" aria-label="Navegação principal">
+        <a href="/index.html" class="nav-item"><span class="nav-icon">⌂</span>Início</a>
+        <a href="/index.html#mural" class="nav-item"><span class="nav-icon">▤</span>Mural</a>
+        <a href="/index.html#calendario" class="nav-item"><span class="nav-icon">▦</span>Calendário</a>
+        <a href="/reservas.html" class="nav-item active"><span class="nav-icon">⌑</span>Reservar espaço</a>
+      </nav>
+      <p class="nav-caption secondary-caption" id="quick-caption">ACESSO RÁPIDO</p>
+      <nav class="main-nav" id="sidebar-quick-nav" aria-label="Acesso rápido">
+        <a href="/index.html#eventos" class="nav-item"><span class="nav-icon">♡</span>Meus eventos</a>
+        <a href="/ajuda.html" class="nav-item"><span class="nav-icon">?</span>Ajuda e suporte</a>
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="help-card">
+          <span class="help-spark">✳</span>
+          <strong>Gestão de espaços</strong>
+          <p id="help-card-text">Acompanhe salas reservadas, horários, responsáveis e aprovações em tempo real.</p>
+          <a href="/ajuda.html">Fale com a coordenação <span>↗</span></a>
+        </div>
+        <button class="profile" type="button">
+          <span class="avatar">--</span>
+          <span class="profile-info"><b>Carregando...</b><small>Portal escolar</small></span>
+          <span class="more">···</span>
+        </button>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <header class="topbar">
+        <button class="mobile-menu icon-button" id="menu-toggle" aria-label="Abrir menu">☰</button>
+        <div class="breadcrumb"><span id="breadcrumb-root" style="padding:0;color:#9ca7b7">Portal escolar</span> <span>/</span> <b>Reservar espaço</b></div>
+        <div class="top-actions">
+          <span class="top-divider"></span>
+          <div class="top-user">
+            <span class="avatar small-avatar">--</span>
+            <span><b>Usuário</b><small>Carregando</small></span>
+            <span class="chevron">⌄</span>
+          </div>
+          <button class="text-button" id="logout-btn" type="button" style="color:#c0392b">Sair</button>
+        </div>
+      </header>
+
+      <div class="page-wrap">
+        <section class="welcome-row">
+          <div>
+            <p class="eyebrow"><span class="sun">☼</span> GESTÃO DE ESPAÇOS</p>
+            <h1 id="page-title">Reservar espaço</h1>
+            <p class="welcome-sub" id="page-subtitle">Consulte salas reservadas, horários ocupados, responsáveis e aprovações.</p>
+          </div>
+          <div class="page-actions">
+            <button class="outline-button compact-button" id="recarregar" type="button">Atualizar <span>↻</span></button>
+            <button class="outline-button compact-button" id="abrir-nova-sala" type="button" hidden>＋ Nova sala</button>
+            <button class="primary-button" id="abrir-reserva" type="button"><span>＋</span> Nova reserva</button>
+          </div>
+        </section>
+
+        <section class="stats-grid" aria-label="Resumo de reservas e espaços">
+          <article class="stat-card">
+            <span class="stat-icon blue-icon">⌑</span>
+            <div><small>Salas cadastradas</small><b id="stat-salas">0</b></div>
+          </article>
+          <article class="stat-card">
+            <span class="stat-icon mint-icon">✓</span>
+            <div><small>Reservas confirmadas</small><b id="stat-confirmadas">0</b></div>
+          </article>
+          <article class="stat-card">
+            <span class="stat-icon coral-icon">◷</span>
+            <div><small>Solicitações pendentes</small><b id="stat-pendentes">0</b></div>
+          </article>
+          <article class="stat-card">
+            <span class="stat-icon lilac-icon">▤</span>
+            <div><small id="stat-ocupadas-label">Salas com reservas</small><b id="stat-ocupadas">0</b></div>
+          </article>
+        </section>
+
+        <section class="panel" id="painel-salas">
+          <div class="panel-heading">
+            <div>
+              <p class="eyebrow">MAPA DE OCUPAÇÃO</p>
+              <h2>Salas da escola</h2>
+            </div>
+            <span class="approved-label" id="atualizado-em"></span>
+          </div>
+
+          <div class="toolbar-filters">
+            <label class="toolbar-field">
+              <span>Filtrar por data</span>
+              <input type="date" id="filtro-data" />
+            </label>
+            <label class="toolbar-field">
+              <span>Filtrar por sala</span>
+              <select id="filtro-sala">
+                <option value="">Todas as salas</option>
+              </select>
+            </label>
+            <label class="toolbar-field toolbar-search">
+              <span>Buscar</span>
+              <input type="search" id="filtro-busca" placeholder="Evento, sala, quem reservou ou aprovou..." />
+            </label>
+            <div class="toolbar-buttons">
+              <button class="outline-button compact-button" id="btn-hoje" type="button">Hoje</button>
+              <button class="outline-button compact-button" id="btn-limpar-filtros" type="button">Limpar</button>
+            </div>
+          </div>
+
+          <div class="rooms-grid" id="grid-salas"></div>
+          <div class="empty-state" id="salas-vazio" hidden><span>✧</span><b>Nenhuma sala cadastrada</b><p>Cadastre uma sala para iniciar as reservas.</p></div>
+        </section>
+
+        <section class="panel" id="painel-confirmadas" style="margin-top:20px">
+          <div class="panel-heading">
+            <div>
+              <p class="eyebrow">AGENDA CONFIRMADA</p>
+              <h2>Salas reservadas <span class="new-pill" id="pill-confirmadas">0</span></h2>
+            </div>
+          </div>
+
+          <div class="table-wrap">
+            <table class="data-table" id="tabela-reservas">
+              <thead>
+                <tr>
+                  <th>Sala</th>
+                  <th>Evento / Finalidade</th>
+                  <th>Data e horário</th>
+                  <th>Quem reservou</th>
+                  <th>Quem aprovou</th>
+                  <th>Status / Ações</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+          <div class="empty-state" id="reservas-vazio" hidden>
+            <span>✧</span>
+            <b>Nenhuma reserva confirmada para os filtros atuais</b>
+            <p>Limpe os filtros ou faça uma nova reserva de espaço.</p>
+          </div>
+        </section>
+
+        <section class="panel" id="painel-solicitacoes" style="margin-top:20px">
+          <div class="panel-heading">
+            <div>
+              <p class="eyebrow">HISTÓRICO E APROVAÇÕES</p>
+              <h2 id="titulo-solicitacoes">Solicitações de reserva</h2>
+            </div>
+          </div>
+
+          <div class="filters" role="tablist" aria-label="Filtrar solicitações de reserva">
+            <button class="filter active" data-filtro="todas" role="tab" aria-selected="true">Todas <span id="count-todas">0</span></button>
+            <button class="filter" data-filtro="pendente" role="tab" aria-selected="false">Pendentes <span id="count-pendente">0</span></button>
+            <button class="filter" data-filtro="aprovada" role="tab" aria-selected="false">Aprovadas <span id="count-aprovada">0</span></button>
+            <button class="filter" data-filtro="recusada" role="tab" aria-selected="false">Recusadas <span id="count-recusada">0</span></button>
+          </div>
+
+          <div class="coord-list" id="lista-solicitacoes"></div>
+          <div class="empty-state" id="solicitacoes-vazio" hidden>
+            <span>✧</span>
+            <b>Nenhuma solicitação encontrada</b>
+            <p>Não há solicitações de reserva neste filtro.</p>
+          </div>
+        </section>
+
+        <footer class="footer">
+          <span>© 2026 Diário CA</span>
+          <span>Gestão transparente de espaços escolares <i>♥</i></span>
+          <a href="/index.html" id="footer-back">Voltar ao início</a>
+        </footer>
+      </div>
+    </main>
+  </div>
+
+  <div class="modal-backdrop" id="modal-reserva" aria-hidden="true">
+    <section class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-reserva-title">
+      <button class="modal-close" id="modal-reserva-close" type="button" aria-label="Fechar">×</button>
+      <span class="modal-symbol">⌑</span>
+      <p class="eyebrow">ESPAÇOS DA ESCOLA</p>
+      <h2 id="modal-reserva-title">Reservar um espaço</h2>
+      <p class="modal-intro" id="modal-reserva-intro">Escolha a sala, a data e o horário desejado para enviar sua reserva.</p>
+      <form id="form-reserva">
+        <label>Sala / Espaço
+          <select id="res-sala" required>
+            <option value="">Escolha um espaço</option>
+          </select>
+        </label>
+        <label>Título / Finalidade da reserva
+          <input type="text" id="res-titulo" required maxlength="100" placeholder="Ex.: Reunião de TCC, Oficina de Matemática..." />
+        </label>
+        <label>Data da reserva
+          <input type="date" id="res-data" required />
+        </label>
+        <div class="form-row">
+          <label>Horário de início
+            <input type="time" id="res-inicio" required value="10:00" />
+          </label>
+          <label>Horário de término
+            <input type="time" id="res-fim" required value="11:30" />
+          </label>
+        </div>
+        <div class="preset-row" aria-label="Horários sugeridos">
+          <button type="button" class="preset-chip" data-inicio="08:00" data-fim="10:00">08:00–10:00</button>
+          <button type="button" class="preset-chip" data-inicio="10:00" data-fim="11:30">10:00–11:30</button>
+          <button type="button" class="preset-chip" data-inicio="13:30" data-fim="15:00">13:30–15:00</button>
+          <button type="button" class="preset-chip" data-inicio="15:00" data-fim="16:30">15:00–16:30</button>
+        </div>
+        <label>Descrição / Observações
+          <textarea id="res-descricao" rows="3" placeholder="Descreva o objetivo ou recursos necessários..."></textarea>
+        </label>
+        <button class="primary-button submit-button" id="btn-submit-reserva" type="submit">Confirmar envio <span>→</span></button>
+        <p class="form-note" id="modal-reserva-note">Sua solicitação ficará pendente até a aprovação da coordenação.</p>
+      </form>
+    </section>
+  </div>
+
+  <div class="modal-backdrop" id="modal-sala" aria-hidden="true">
+    <section class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-sala-title">
+      <button class="modal-close" id="modal-sala-close" type="button" aria-label="Fechar">×</button>
+      <span class="modal-symbol">⌂</span>
+      <p class="eyebrow">CADASTRO DE ESPAÇO</p>
+      <h2 id="modal-sala-title">Cadastrar nova sala</h2>
+      <p class="modal-intro">Adicione um novo ambiente disponível para reservas na sua ETEC.</p>
+      <form id="form-sala">
+        <label>Nome da sala / espaço
+          <input type="text" id="nova-sala-nome" required maxlength="60" placeholder="Ex.: Laboratório de Química" />
+        </label>
+        <button class="primary-button submit-button" type="submit">Cadastrar sala <span>→</span></button>
+      </form>
+    </section>
+  </div>
+
+  <div class="toast" id="toast" role="status"></div>
+  <script src="coord-common.js"></script>
+  <script src="reservas.js"></script>
+</body>
+</html>
