@@ -314,6 +314,7 @@ class PortalEscolarTest extends TestCase
         $this->actingAs($coord, 'sanctum')->getJson('/api/salas')->assertOk();
     }
 
+<<<<<<< HEAD
     public function test_tela_reservas_e_endpoints_retornam_horarios_solicitante_e_aprovador(): void
     {
         $this->assertFileExists(public_path('reservas.html'));
@@ -362,5 +363,52 @@ class PortalEscolarTest extends TestCase
         $this->assertNotNull($solItem);
         $this->assertSame('aluno1@aluno.cps.sp.gov.br', $solItem['aluno']['usuario']['email']);
         $this->assertSame('coordenador@cps.sp.gov.br', $solItem['coordenador']['usuario']['email']);
+=======
+    public function test_calendario_pessoal_e_turma_com_permissoes(): void
+    {
+        $this->seed();
+
+        $aluno = Usuario::where('id_cargo', 2)->firstOrFail();
+        $coord = Usuario::where('id_cargo', 1)->firstOrFail();
+
+        // Aluno comum cria evento pessoal
+        $this->actingAs($aluno, 'sanctum')->postJson('/api/calendario', [
+            'titulo' => 'Estudar Laravel',
+            'data_evento' => now()->addDay()->toDateString(),
+            'hora_inicio' => '14:00',
+            'tipo' => 'pessoal',
+        ])->assertCreated();
+
+        // Aluno comum NÃO pode criar evento da turma/turno
+        $this->actingAs($aluno, 'sanctum')->postJson('/api/calendario', [
+            'titulo' => 'Prova de Banco de Dados',
+            'data_evento' => now()->addDays(2)->toDateString(),
+            'tipo' => 'turma',
+        ])->assertForbidden();
+
+        // Promove aluno a representante e valida que agora pode criar evento da turma
+        $aluno->aluno->update(['representante' => true]);
+        $this->actingAs($aluno->fresh(), 'sanctum')->postJson('/api/calendario', [
+            'titulo' => 'Prova de Banco de Dados',
+            'data_evento' => now()->addDays(2)->toDateString(),
+            'tipo' => 'turma',
+        ])->assertCreated();
+
+        // Docente/Coordenador também pode criar evento da turma
+        $this->actingAs($coord, 'sanctum')->postJson('/api/calendario', [
+            'titulo' => 'Entrega de TCC',
+            'data_evento' => now()->addDays(3)->toDateString(),
+            'id_classe' => $aluno->aluno->id_classe,
+            'tipo' => 'turma',
+        ])->assertCreated();
+
+        // Integração com /api/inicio
+        $this->actingAs($aluno->fresh(), 'sanctum')
+            ->getJson('/api/inicio')
+            ->assertOk()
+            ->assertJsonStructure([
+                'calendario_resumo' => ['pessoal', 'turma'],
+            ]);
+>>>>>>> 35d0d7efc8ff41e17abbd4c6cf76329280a60670
     }
 }

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\AulaSemana;
+use App\Models\CalendarioEvento;
 use App\Models\Evento;
 use App\Models\InscricaoEvento;
 use App\Models\Notificacao;
@@ -50,11 +51,36 @@ class DashboardController extends Controller
             ->orderBy('descritivo')
             ->get();
 
+        $hoje = now()->toDateString();
+        $calendarioPessoal = CalendarioEvento::where('tipo', 'pessoal')
+            ->where('id_usuario', $usuario->id_usuario)
+            ->where('data_evento', '>=', $hoje)
+            ->orderBy('data_evento')
+            ->orderBy('hora_inicio')
+            ->limit(10)
+            ->get();
+
+        $classeId = $usuario->isAluno() ? $usuario->aluno?->id_classe : null;
+        $calendarioTurma = CalendarioEvento::where('tipo', 'turma')
+            ->when($classeId, fn ($q) => $q->where('id_classe', $classeId))
+            ->when(!$classeId && $etecId, function ($q) use ($etecId) {
+                $q->whereHas('classe', fn ($c) => $c->where('id_etec', $etecId));
+            })
+            ->where('data_evento', '>=', $hoje)
+            ->orderBy('data_evento')
+            ->orderBy('hora_inicio')
+            ->limit(10)
+            ->get();
+
         $payload = [
             'usuario' => $usuario,
             'eventos' => $eventos,
             'notificacoes_nao_lidas' => $notificacoesNaoLidas,
             'salas' => $salas,
+            'calendario_resumo' => [
+                'pessoal' => $calendarioPessoal,
+                'turma' => $calendarioTurma,
+            ],
         ];
 
         if ($usuario->isAluno()) {

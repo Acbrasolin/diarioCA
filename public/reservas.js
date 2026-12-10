@@ -178,6 +178,10 @@ function configurarShell(usuario) {
         <span class="nav-item disabled"><span class="nav-icon">✎</span>Reclamações <span class="nav-count">em breve</span></span>
       `;
 
+    document.querySelector('#sidebar-quick-nav').innerHTML = `
+      <a href="/ajuda.html" class="nav-item"><span class="nav-icon">?</span>Ajuda e suporte</a>
+    `;
+
     document.querySelector('#page-title').textContent = 'Gestão de espaços e reservas';
     document.querySelector('#page-subtitle').textContent = 'Controle salas ocupadas, horários reservados, responsáveis, aprovações e novas solicitações.';
     document.querySelector('#titulo-solicitacoes').textContent = 'Solicitações de reserva recebidas';

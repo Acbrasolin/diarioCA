@@ -202,6 +202,7 @@ async function carregarDashboard() {
   }
 
   renderEventos(data.eventos, data.dados_aluno?.inscricoes_ids || [], isAluno);
+  atualizarResumoCalendarioInicio(data);
 }
 
 filters.forEach(button => button.addEventListener('click', () => {
@@ -282,11 +283,420 @@ document.querySelector('#logout-btn')?.addEventListener('click', async () => {
 });
 
 document.querySelector('#menu-toggle').addEventListener('click', () => document.querySelector('#sidebar').classList.toggle('open'));
-document.querySelectorAll('.nav-item').forEach(link => link.addEventListener('click', () => {
+document.querySelectorAll('.nav-item').forEach(link => link.addEventListener('click', e => {
+  if (link.dataset.page === 'Calendário') {
+    e.preventDefault();
+  }
   document.querySelectorAll('.nav-item').forEach(item => item.classList.remove('active'));
   link.classList.add('active');
   document.querySelector('#current-page').textContent = link.dataset.page;
   document.querySelector('#sidebar').classList.remove('open');
+
+  if (link.dataset.page === 'Calendário') {
+    abrirAbaCalendario();
+  } else {
+    fecharAbaCalendario();
+  }
 }));
+
+// ===== Calendário Pessoal, Turma/Turno & Integração com Início =====
+function hojeLocalISO() {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
+
+const calState = {
+  cursor: new Date(),
+  selectedDate: hojeLocalISO(),
+  filter: 'all',
+  pessoal: [],
+  turma: [],
+  escola: [],
+  permissoes: { pode_editar_turma: false, is_representante: false, is_docente: false },
+};
+
+function abrirAbaCalendario() {
+  document.querySelector('.hero-grid')?.setAttribute('hidden', '');
+  document.querySelector('.stats-grid')?.setAttribute('hidden', '');
+  document.querySelector('.content-grid')?.setAttribute('hidden', '');
+  document.querySelector('#calendario-view')?.removeAttribute('hidden');
+  carregarCalendario();
+}
+
+function fecharAbaCalendario() {
+  document.querySelector('.hero-grid')?.removeAttribute('hidden');
+  document.querySelector('.stats-grid')?.removeAttribute('hidden');
+  document.querySelector('.content-grid')?.removeAttribute('hidden');
+  document.querySelector('#calendario-view')?.setAttribute('hidden', '');
+}
+
+document.querySelector('#calendar-open')?.addEventListener('click', () => {
+  document.querySelector('.nav-item[data-page="Calendário"]')?.click();
+});
+
+document.querySelectorAll('a[href="#calendario"]').forEach(a => {
+  a.addEventListener('click', e => {
+    e.preventDefault();
+    document.querySelector('.nav-item[data-page="Calendário"]')?.click();
+  });
+});
+
+function normalizarEventosCalendario() {
+  const lista = [];
+  calState.pessoal.forEach(ev => lista.push({
+    id: ev.id_calendario_evento,
+    titulo: ev.titulo,
+    descricao: ev.descricao,
+    data: String(ev.data_evento).slice(0, 10),
+    hora_inicio: ev.hora_inicio ? ev.hora_inicio.slice(0, 5) : null,
+    hora_fim: ev.hora_fim ? ev.hora_fim.slice(0, 5) : null,
+    origem: 'pessoal',
+    podeEditar: true,
+  }));
+  calState.turma.forEach(ev => lista.push({
+    id: ev.id_calendario_evento,
+    titulo: ev.titulo,
+    descricao: ev.descricao,
+    data: String(ev.data_evento).slice(0, 10),
+    hora_inicio: ev.hora_inicio ? ev.hora_inicio.slice(0, 5) : null,
+    hora_fim: ev.hora_fim ? ev.hora_fim.slice(0, 5) : null,
+    origem: 'turma',
+    podeEditar: calState.permissoes.pode_editar_turma,
+  }));
+  calState.escola.forEach(ev => lista.push({
+    id: ev.id_evento,
+    titulo: ev.titulo,
+    descricao: ev.descricao,
+    data: String(ev.data_evento).slice(0, 10),
+    hora_inicio: ev.hora_inicio ? ev.hora_inicio.slice(0, 5) : null,
+    hora_fim: ev.hora_fim ? ev.hora_fim.slice(0, 5) : null,
+    origem: 'escola',
+    inscrito: Boolean(ev.inscrito),
+    podeEditar: false,
+  }));
+  return lista.filter(ev => calState.filter === 'all' || ev.origem === calState.filter);
+}
+
+function atualizarResumoCalendarioInicio(data) {
+  const todos = [
+    ...(data.calendario_resumo?.pessoal || []).map(e => ({
+      titulo: e.titulo,
+      data: String(e.data_evento).slice(0, 10),
+      hora: e.hora_inicio ? e.hora_inicio.slice(0, 5) : 'Dia todo',
+      sub: 'Calendário pessoal',
+      turma: false,
+    })),
+    ...(data.calendario_resumo?.turma || []).map(e => ({
+      titulo: e.titulo,
+      data: String(e.data_evento).slice(0, 10),
+      hora: e.hora_inicio ? e.hora_inicio.slice(0, 5) : 'Dia todo',
+      sub: 'Calendário da turma',
+      turma: true,
+    })),
+    ...(data.eventos || []).map(e => ({
+      titulo: e.titulo,
+      data: String(e.data_evento).slice(0, 10),
+      hora: e.hora_inicio ? e.hora_inicio.slice(0, 5) : 'Dia todo',
+      sub: e.sala?.descritivo || 'Evento da escola',
+      turma: false,
+    })),
+  ].sort((a, b) => (a.data + a.hora).localeCompare(b.data + b.hora));
+
+  const hojeStr = hojeLocalISO();
+  const proximos = todos.filter(e => e.data >= hojeStr);
+
+  // Atualiza stat-card "Próximo compromisso"
+  const statCards = document.querySelectorAll('.stat-card b');
+  if (statCards[2]) {
+    if (proximos.length > 0) {
+      const p = proximos[0];
+      const diaLabel = p.data === hojeStr ? 'Hoje' : p.data.split('-').reverse().slice(0, 2).join('/');
+      statCards[2].innerHTML = `${diaLabel} <span>às ${p.hora}</span>`;
+    } else {
+      statCards[2].innerHTML = `Livre <span>sem pendências</span>`;
+    }
+  }
+
+  // Atualiza week-card (SUA SEMANA)
+  const weekCard = document.querySelector('.week-card');
+  if (!weekCard) return;
+  const hoje = new Date();
+  const mesNome = hoje.toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' });
+  const h3 = weekCard.querySelector('.card-heading h3');
+  if (h3) h3.textContent = mesNome.charAt(0).toUpperCase() + mesNome.slice(1);
+
+  const weekStrip = weekCard.querySelector('.week-strip');
+  if (weekStrip) {
+    const diasNomes = ['DOM', 'SEG', 'TER', 'QUA', 'QUI', 'SEX', 'SÁB'];
+    const inicioSemana = new Date(hoje);
+    const diffSeg = (hoje.getDay() + 6) % 7;
+    inicioSemana.setDate(hoje.getDate() - diffSeg);
+    weekStrip.innerHTML = '';
+    for (let i = 0; i < 7; i++) {
+      const d = new Date(inicioSemana);
+      d.setDate(inicioSemana.getDate() + i);
+      const dStr = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+      const temEvento = todos.some(ev => ev.data === dStr);
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'day' + (dStr === hojeStr ? ' today' : '');
+      btn.innerHTML = `<small>${diasNomes[d.getDay()]}</small><b>${d.getDate()}</b>${temEvento ? '<i></i>' : ''}`;
+      btn.addEventListener('click', () => {
+        calState.selectedDate = dStr;
+        calState.cursor = new Date(d.getFullYear(), d.getMonth(), 1);
+        document.querySelector('.nav-item[data-page="Calendário"]')?.click();
+      });
+      weekStrip.appendChild(btn);
+    }
+  }
+
+  const previews = weekCard.querySelectorAll('.agenda-preview');
+  previews.forEach((el, idx) => {
+    const item = proximos[idx];
+    if (!item) {
+      el.style.display = 'none';
+      return;
+    }
+    el.style.display = '';
+    el.querySelector('.agenda-time').textContent = item.hora;
+    el.querySelector('b').textContent = item.titulo;
+    el.querySelector('small').textContent = `${item.data.split('-').reverse().slice(0, 2).join('/')} · ${item.sub}`;
+  });
+}
+
+async function carregarCalendario() {
+  const resp = await apiFetch('/api/calendario');
+  if (!resp.ok) return;
+  const data = await resp.json();
+  calState.pessoal = data.pessoal || [];
+  calState.turma = data.turma || [];
+  calState.escola = data.eventos_escola || [];
+  calState.permissoes = data.permissoes || { pode_editar_turma: false };
+
+  const badge = document.querySelector('#cal-turma-perm-badge');
+  if (badge) {
+    badge.textContent = calState.permissoes.pode_editar_turma
+      ? (calState.permissoes.is_docente ? 'Docente · Edita turma' : 'Representante · Edita turma')
+      : 'Turma: somente leitura';
+  }
+
+  const turmaOpt = document.querySelector('#cal-event-type option[value="turma"]');
+  if (turmaOpt) {
+    turmaOpt.disabled = !calState.permissoes.pode_editar_turma;
+  }
+
+  renderCalendario();
+  renderDiaSelecionado();
+}
+
+function renderCalendario() {
+  const year = calState.cursor.getFullYear();
+  const month = calState.cursor.getMonth();
+  const titleEl = document.querySelector('#cal-month-title');
+  const mesTexto = new Date(year, month, 1).toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' });
+  if (titleEl) titleEl.textContent = mesTexto.charAt(0).toUpperCase() + mesTexto.slice(1);
+
+  const grid = document.querySelector('#cal-grid');
+  if (!grid) return;
+  grid.innerHTML = '';
+
+  const firstDay = new Date(year, month, 1).getDay();
+  const daysInMonth = new Date(year, month + 1, 0).getDate();
+  const todayStr = hojeLocalISO();
+  const eventos = normalizarEventosCalendario();
+
+  for (let i = 0; i < firstDay; i++) {
+    const empty = document.createElement('div');
+    empty.className = 'calendar-day other-month';
+    grid.appendChild(empty);
+  }
+
+  for (let d = 1; d <= daysInMonth; d++) {
+    const dateStr = `${year}-${String(month + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+    const dayEvents = eventos.filter(ev => ev.data === dateStr);
+
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'calendar-day';
+    if (dateStr === todayStr) btn.classList.add('today');
+    if (dateStr === calState.selectedDate) btn.classList.add('selected');
+
+    const num = document.createElement('span');
+    num.className = 'calendar-day-num';
+    num.textContent = d;
+    btn.appendChild(num);
+
+    if (dayEvents.length > 0) {
+      const dots = document.createElement('div');
+      dots.className = 'calendar-dots';
+      dayEvents.slice(0, 5).forEach(ev => {
+        const dot = document.createElement('span');
+        dot.className = `cal-dot ${ev.origem}`;
+        dots.appendChild(dot);
+      });
+      btn.appendChild(dots);
+    }
+
+    btn.addEventListener('click', () => {
+      calState.selectedDate = dateStr;
+      renderCalendario();
+      renderDiaSelecionado();
+    });
+
+    grid.appendChild(btn);
+  }
+}
+
+function renderDiaSelecionado() {
+  const titleEl = document.querySelector('#cal-selected-date-title');
+  const listEl = document.querySelector('#cal-day-list');
+  if (!listEl) return;
+
+  const [y, m, d] = calState.selectedDate.split('-');
+  if (titleEl) titleEl.textContent = `${d}/${m}/${y}`;
+
+  const eventos = normalizarEventosCalendario()
+    .filter(ev => ev.data === calState.selectedDate)
+    .sort((a, b) => (a.hora_inicio || '').localeCompare(b.hora_inicio || ''));
+
+  if (eventos.length === 0) {
+    listEl.innerHTML = '<p style="color:#6b7280;font-size:14px;">Nenhum compromisso neste dia.</p>';
+    return;
+  }
+
+  listEl.innerHTML = '';
+  eventos.forEach(ev => {
+    const card = document.createElement('div');
+    card.className = 'cal-event-card';
+    const labelMap = { pessoal: 'PESSOAL', turma: 'TURMA / TURNO', escola: 'ESCOLA' };
+    const horario = ev.hora_inicio ? `${ev.hora_inicio}${ev.hora_fim ? ' – ' + ev.hora_fim : ''}` : 'Dia todo';
+    const inscritoBadge = ev.origem === 'escola' && ev.inscrito
+      ? '<span class="approved-label" style="font-size:11px;margin-left:6px;">● Inscrito ✓</span>'
+      : '';
+
+    card.innerHTML = `
+      <div class="cal-event-head">
+        <div><span class="type-label">${labelMap[ev.origem]}</span>${inscritoBadge}</div>
+        <small style="color:#6b7280;">${horario}</small>
+      </div>
+      <strong>${ev.titulo}</strong>
+      ${ev.descricao ? `<p style="margin:0;font-size:13px;color:#4b5563;">${ev.descricao}</p>` : ''}
+    `;
+
+    if (ev.podeEditar) {
+      const actions = document.createElement('div');
+      actions.className = 'cal-event-actions';
+
+      const editBtn = document.createElement('button');
+      editBtn.type = 'button';
+      editBtn.textContent = 'Editar';
+      editBtn.addEventListener('click', () => abrirModalCalendario(ev));
+
+      const delBtn = document.createElement('button');
+      delBtn.type = 'button';
+      delBtn.className = 'danger';
+      delBtn.textContent = 'Excluir';
+      delBtn.addEventListener('click', async () => {
+        const resp = await apiFetch(`/api/calendario/${ev.id}`, { method: 'DELETE' });
+        if (resp.ok) {
+          showToast('Compromisso removido.');
+          await carregarCalendario();
+          carregarDashboard();
+        } else {
+          const err = await resp.json();
+          showToast(err.message || 'Sem permissão para excluir.');
+        }
+      });
+
+      actions.append(editBtn, delBtn);
+      card.appendChild(actions);
+    }
+
+    listEl.appendChild(card);
+  });
+}
+
+const calModal = document.querySelector('#calendar-modal');
+function abrirModalCalendario(ev = null) {
+  if (!calModal) return;
+  document.querySelector('#cal-event-id').value = ev ? ev.id : '';
+  document.querySelector('#calendar-modal-title').textContent = ev ? 'Editar compromisso' : 'Novo compromisso';
+  const typeSelect = document.querySelector('#cal-event-type');
+  typeSelect.value = ev ? ev.origem : 'pessoal';
+  typeSelect.disabled = Boolean(ev);
+  document.querySelector('#cal-event-title').value = ev ? ev.titulo : '';
+  document.querySelector('#cal-event-date').value = ev ? ev.data : calState.selectedDate;
+  document.querySelector('#cal-event-start').value = ev?.hora_inicio || '';
+  document.querySelector('#cal-event-end').value = ev?.hora_fim || '';
+  document.querySelector('#cal-event-desc').value = ev?.descricao || '';
+
+  calModal.classList.add('open');
+  calModal.setAttribute('aria-hidden', 'false');
+}
+
+function fecharModalCalendario() {
+  if (!calModal) return;
+  calModal.classList.remove('open');
+  calModal.setAttribute('aria-hidden', 'true');
+}
+
+document.querySelector('#cal-new-btn')?.addEventListener('click', () => abrirModalCalendario());
+document.querySelector('#cal-modal-close')?.addEventListener('click', fecharModalCalendario);
+calModal?.addEventListener('click', e => { if (e.target === calModal) fecharModalCalendario(); });
+
+document.querySelector('#cal-prev')?.addEventListener('click', () => {
+  calState.cursor = new Date(calState.cursor.getFullYear(), calState.cursor.getMonth() - 1, 1);
+  renderCalendario();
+});
+document.querySelector('#cal-next')?.addEventListener('click', () => {
+  calState.cursor = new Date(calState.cursor.getFullYear(), calState.cursor.getMonth() + 1, 1);
+  renderCalendario();
+});
+document.querySelector('#cal-today')?.addEventListener('click', () => {
+  calState.cursor = new Date();
+  calState.selectedDate = hojeLocalISO();
+  renderCalendario();
+  renderDiaSelecionado();
+});
+
+document.querySelectorAll('#cal-filters .filter').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('#cal-filters .filter').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    calState.filter = btn.dataset.calFilter;
+    renderCalendario();
+    renderDiaSelecionado();
+  });
+});
+
+document.querySelector('#calendar-form')?.addEventListener('submit', async e => {
+  e.preventDefault();
+  const id = document.querySelector('#cal-event-id').value;
+  const payload = {
+    tipo: document.querySelector('#cal-event-type').value,
+    titulo: document.querySelector('#cal-event-title').value.trim(),
+    data_evento: document.querySelector('#cal-event-date').value,
+    hora_inicio: document.querySelector('#cal-event-start').value || null,
+    hora_fim: document.querySelector('#cal-event-end').value || null,
+    descricao: document.querySelector('#cal-event-desc').value.trim() || null,
+  };
+
+  const resp = await apiFetch(id ? `/api/calendario/${id}` : '/api/calendario', {
+    method: id ? 'PATCH' : 'POST',
+    body: JSON.stringify(payload),
+  });
+
+  const data = await resp.json();
+  if (!resp.ok) {
+    showToast(data.message || 'Erro ao salvar compromisso.');
+    return;
+  }
+
+  fecharModalCalendario();
+  showToast(id ? 'Compromisso atualizado!' : 'Compromisso salvo!');
+  calState.selectedDate = payload.data_evento;
+  await carregarCalendario();
+  carregarDashboard();
+});
 
 carregarDashboard();

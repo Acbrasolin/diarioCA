@@ -20,12 +20,14 @@ class UsuarioAluno extends Model
         'id_usuario',
         'id_classe',
         'pode_publicar',
+        'representante',
     ];
 
     protected function casts(): array
     {
         return [
             'pode_publicar' => 'boolean',
+            'representante' => 'boolean',
         ];
     }
 
