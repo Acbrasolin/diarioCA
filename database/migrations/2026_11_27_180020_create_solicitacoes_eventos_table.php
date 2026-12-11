@@ -12,10 +12,10 @@ return new class extends Migration
             $table->id('id_solicitacao_evento');
             $table->foreignId('id_aluno')->constrained('usuario_aluno', 'id_aluno');
             $table->string('titulo', 100);
-            $table->text('descricao');
+            $table->text('descricao')->nullable();
             $table->date('data_evento');
-            $table->time('hora_inicio');
-            $table->time('hora_fim');
+            $table->time('hora_inicio')->nullable();
+            $table->time('hora_fim')->nullable();
             $table->foreignId('id_classe')->nullable()->constrained('classes', 'id_classe');
             $table->foreignId('id_sala')->nullable()->constrained('salas', 'id_sala');
             $table->foreignId('id_coordenador')->nullable()->constrained('usuario_coordenador', 'id_coordenador');

@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#f5f8ff" />
+  <title>Coordenação geral — Coordenadores | Diário CA</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css?v=20261211-1" />
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar">
+      <a class="brand" href="/coordenador-geral.html" aria-label="Diário CA, painel administrativo">
+        <span class="brand-mark"><span></span><i></i></span>
+        <span class="brand-name">diário<span>CA</span><small>PORTAL ESCOLAR</small></span>
+      </a>
+      <div class="school-chip"><span class="school-dot"></span><span>ETEC<small>Administração</small></span><span class="chevron">⌄</span></div>
+      <p class="nav-caption">PAINEL ADMINISTRATIVO</p>
+      <nav class="main-nav" aria-label="Navegação administrativa">
+        <a href="#coordenadores" class="nav-item active"><span class="nav-icon">♜</span>Coordenadores</a>
+        <a href="/reservas.html" class="nav-item"><span class="nav-icon">⌑</span>Reservar espaço</a>
+        <a href="/ajuda.html" class="nav-item"><span class="nav-icon">?</span>Ajuda e suporte</a>
+        <a href="/coordenador.html#solicitacoes" class="nav-item"><span class="nav-icon">▦</span>Eventos e solicitações</a>
+        <a href="/coordenador.html#reclamacoes" class="nav-item"><span class="nav-icon">✎</span>Reclamações</a>
+        <a href="/coordenador.html#publicacoes" class="nav-item"><span class="nav-icon">✧</span>Autorizar publicação</a>
+        <a href="/coordenador.html#calendario" class="nav-item"><span class="nav-icon">▦</span>Calendário</a>
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="help-card"><span class="help-spark">✳</span><strong>Hierarquia de acesso</strong><p>Coordenadores gerais administram a plataforma e também podem acompanhar eventos, calendário e reclamações.</p></div>
+        <button class="profile" type="button"><span class="avatar">CG</span><span class="profile-info"><b>geral@cps.sp.gov.br</b><small>Coordenador geral</small></span><span class="more">···</span></button>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <header class="topbar">
+        <button class="mobile-menu icon-button" id="menu-toggle" aria-label="Abrir menu">☰</button>
+        <div class="breadcrumb">Painel administrativo <span>/</span> <b>Coordenadores</b></div>
+        <div class="top-actions"><span class="top-divider"></span><div class="top-user"><span class="avatar small-avatar">CG</span><span><b>Coordenação geral</b><small>Administração</small></span><span class="chevron">⌄</span></div><button class="text-button" id="logout-btn" type="button" style="color:#c0392b">Sair</button></div>
+      </header>
+
+      <div class="page-wrap">
+        <section class="welcome-row">
+          <div>
+            <p class="eyebrow"><span class="sun">☼</span> PAINEL ADMINISTRATIVO</p>
+            <h1>Gerenciamento de coordenadores</h1>
+            <p class="welcome-sub">Cadastre coordenadores de curso ou gerais e libere o acesso à plataforma.</p>
+          </div>
+          <button class="primary-button" id="abrir-cadastro" type="button"><span>＋</span> Cadastrar coordenador</button>
+        </section>
+
+        <section class="stats-grid" aria-label="Resumo dos coordenadores">
+          <article class="stat-card"><span class="stat-icon blue-icon">♜</span><div><small>Total cadastrados</small><b id="stat-total">0</b></div></article>
+          <article class="stat-card"><span class="stat-icon lilac-icon">★</span><div><small>Coordenadores gerais</small><b id="stat-gerais">0</b></div></article>
+          <article class="stat-card"><span class="stat-icon mint-icon">▧</span><div><small>Coordenadores de curso</small><b id="stat-curso">0</b></div></article>
+          <article class="stat-card"><span class="stat-icon coral-icon">⌂</span><div><small>ETECs atendidas</small><b id="stat-etecs">0</b></div></article>
+        </section>
+
+        <section class="panel" id="coordenadores">
+          <div class="panel-heading">
+            <div><p class="eyebrow">ACESSO À PLATAFORMA</p><h2>Coordenadores cadastrados</h2></div>
+            <button class="round-arrow" id="recarregar" type="button" aria-label="Recarregar lista">↻</button>
+          </div>
+          <div class="filters" role="tablist" aria-label="Filtrar coordenadores">
+            <button class="filter active" data-filtro="todos" role="tab" aria-selected="true">Todos <span id="count-todos">0</span></button>
+            <button class="filter" data-filtro="geral" role="tab" aria-selected="false">Gerais <span id="count-geral">0</span></button>
+            <button class="filter" data-filtro="curso" role="tab" aria-selected="false">De curso <span id="count-curso">0</span></button>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table" id="tabela-coordenadores">
+              <thead>
+                <tr><th>E-mail institucional</th><th>Vínculo</th><th>ETEC</th><th>Curso</th></tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+          <div class="empty-state" id="tabela-vazia" hidden><span>✧</span><b>Nenhum coordenador encontrado</b><p>Cadastre o primeiro coordenador para liberar o acesso.</p></div>
+        </section>
+
+        <footer class="footer"><span>© 2026 Diário CA</span><span>Feito para aproximar a nossa comunidade <i>♥</i></span><a href="/login.html">Trocar de conta</a></footer>
+      </div>
+    </main>
+  </div>
+
+  <div class="modal-backdrop" id="modal-coordenador" aria-hidden="true">
+    <section class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-coordenador-title">
+      <button class="modal-close" id="modal-close" type="button" aria-label="Fechar">×</button>
+      <span class="modal-symbol">♜</span>
+      <p class="eyebrow">ACESSO À PLATAFORMA</p>
+      <h2 id="modal-coordenador-title">Cadastrar coordenador</h2>
+      <p class="modal-intro">O coordenador entrará com um e-mail @cps.sp.gov.br. O acesso é liberado após o cadastro.</p>
+      <form id="form-coordenador">
+        <label>E-mail institucional
+          <input type="email" id="novo-email" required pattern="[A-Za-z0-9._%+-]+@cps\.sp\.gov\.br" title="Use o domínio @cps.sp.gov.br" placeholder="nome@cps.sp.gov.br">
+        </label>
+        <div class="form-row">
+          <label>Senha
+            <input type="password" id="nova-senha" required minlength="6" placeholder="Mínimo 6 caracteres">
+          </label>
+          <label>Confirmar senha
+            <input type="password" id="nova-senha-conf" required minlength="6" placeholder="Repita a senha">
+          </label>
+        </div>
+        <label>Vínculo
+          <select id="novo-tipo" required>
+            <option value="geral">Coordenador geral</option>
+            <option value="curso">Coordenador de curso</option>
+          </select>
+        </label>
+        <label>ETEC
+          <select id="nova-etec" required>
+            <option value="">Carregando ETECs...</option>
+          </select>
+        </label>
+        <label id="curso-wrap" hidden>Curso
+          <select id="novo-curso">
+            <option value="">Selecione o curso</option>
+          </select>
+        </label>
+        <button class="primary-button submit-button" type="submit">Cadastrar e liberar acesso <span>→</span></button>
+        <p class="form-note">Coordenadores gerais não ficam vinculados a um curso.</p>
+      </form>
+    </section>
+  </div>
+
+  <div class="toast" id="toast" role="status"></div>
+  <script src="coord-common.js?v=20261211-1"></script>
+  <script src="coordenador-geral.js?v=20261211-1"></script>
+</body>
+</html>

@@ -1,0 +1,278 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#f5f8ff" />
+  <title>Entrar — Diário CA</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css?v=20261211-1" />
+  <style>
+    .auth-page {
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 28px;
+      background: radial-gradient(circle at top right, #eaf1ff 0%, #f7f9fc 55%);
+    }
+    .auth-card {
+      width: min(100%, 480px);
+      background: #fff;
+      border: 1px solid #edf0f5;
+      border-radius: 20px;
+      padding: 36px;
+      box-shadow: 0 20px 60px rgba(38, 51, 75, .08);
+    }
+    .auth-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      background: #f4f6fb;
+      padding: 5px;
+      border-radius: 12px;
+      margin: 22px 0 24px;
+    }
+    .auth-tab {
+      border: 0;
+      background: transparent;
+      padding: 11px 12px;
+      border-radius: 9px;
+      font: 600 14px 'DM Sans', sans-serif;
+      color: #78859a;
+      cursor: pointer;
+    }
+    .auth-tab.active {
+      background: #fff;
+      color: var(--blue);
+      box-shadow: 0 2px 8px rgba(38, 51, 75, .06);
+    }
+    .auth-form label {
+      display: block;
+      font-size: 13.5px;
+      font-weight: 600;
+      color: #56647b;
+      margin-bottom: 16px;
+    }
+    .auth-form input, .auth-form select {
+      display: block;
+      width: 100%;
+      margin-top: 7px;
+      padding: 12px 14px;
+      border: 1px solid #e4e9f1;
+      border-radius: 10px;
+      font: 400 15px 'DM Sans', sans-serif;
+      color: var(--ink);
+      background: #fff;
+      outline: none;
+    }
+    .auth-form input:focus, .auth-form select:focus {
+      border-color: #99b0ed;
+      box-shadow: 0 0 0 3px #edf2ff;
+    }
+    .auth-msg {
+      padding: 12px 14px;
+      border-radius: 10px;
+      font-size: 14px;
+      margin-bottom: 16px;
+      display: none;
+    }
+    .auth-msg.error { display: block; background: #fff0f0; color: #b53a3a; border: 1px solid #f7d5d5; }
+    .auth-msg.success { display: block; background: #edf8f3; color: #2b7a57; border: 1px solid #cdeadd; }
+    .auth-submit { width: 100%; padding: 14px 18px; font-size: 15px; margin-top: 6px; }
+  </style>
+</head>
+<body class="auth-page">
+  <main class="auth-card">
+    <div class="brand" style="padding:0">
+      <span class="brand-mark"><span></span><i></i></span>
+      <span class="brand-name">diário<span>CA</span><small>PORTAL ESCOLAR</small></span>
+    </div>
+
+    <div class="auth-tabs" role="tablist">
+      <button type="button" class="auth-tab active" id="tab-login">Entrar</button>
+      <button type="button" class="auth-tab" id="tab-cadastro">Cadastrar aluno</button>
+    </div>
+
+    <div id="auth-msg" class="auth-msg" role="alert"></div>
+
+    <form id="form-login" class="auth-form">
+      <label>E-mail institucional
+        <input type="email" id="login-email" required placeholder="nome@aluno.cps.sp.gov.br" autofocus>
+      </label>
+      <label>Senha
+        <input type="password" id="login-senha" required placeholder="••••••">
+      </label>
+      <button type="submit" class="primary-button auth-submit">Entrar no portal <span>→</span></button>
+    </form>
+
+    <form id="form-cadastro" class="auth-form" hidden>
+      <label>E-mail do aluno
+        <input type="email" id="cad-email" required
+               pattern="[A-Za-z0-9._%+-]+@aluno\.cps\.sp\.gov\.br"
+               title="Use seu e-mail institucional @aluno.cps.sp.gov.br"
+               placeholder="nome@aluno.cps.sp.gov.br">
+      </label>
+      <label>RM (até 7 dígitos)
+        <input type="text" id="cad-rm" required maxlength="7" pattern="\d{1,7}" inputmode="numeric" placeholder="Ex.: 1234567">
+      </label>
+      <label>Turma
+        <select id="cad-classe" required>
+          <option value="">Carregando turmas...</option>
+        </select>
+      </label>
+      <label>Senha
+        <input type="password" id="cad-senha" required minlength="6" placeholder="Mínimo 6 caracteres">
+      </label>
+      <label>Confirmar senha
+        <input type="password" id="cad-senha-conf" required minlength="6" placeholder="Repita a senha">
+      </label>
+      <button type="submit" class="primary-button auth-submit">Criar conta <span>→</span></button>
+    </form>
+  </main>
+
+  <script>
+    function destinoPorUsuario(usuario) {
+      if (!usuario) {
+        return '/index.html';
+      }
+
+      if (usuario.coordenador) {
+        return usuario.coordenador.id_curso === null
+          ? '/coordenador-geral.html'
+          : '/coordenador.html';
+      }
+
+      return '/index.html';
+    }
+
+    if (localStorage.getItem('token')) {
+      let usuario = null;
+
+      try {
+        usuario = JSON.parse(localStorage.getItem('usuario'));
+      } catch {
+        usuario = null;
+      }
+
+      window.location.href = destinoPorUsuario(usuario);
+    }
+
+    const tabLogin = document.querySelector('#tab-login');
+    const tabCadastro = document.querySelector('#tab-cadastro');
+    const formLogin = document.querySelector('#form-login');
+    const formCadastro = document.querySelector('#form-cadastro');
+    const msgBox = document.querySelector('#auth-msg');
+
+    function showMsg(text, type) {
+      msgBox.textContent = text;
+      msgBox.className = `auth-msg ${type}`;
+    }
+
+    function clearMsg() {
+      msgBox.className = 'auth-msg';
+      msgBox.textContent = '';
+    }
+
+    tabLogin.addEventListener('click', () => {
+      clearMsg();
+      tabLogin.classList.add('active');
+      tabCadastro.classList.remove('active');
+      formLogin.hidden = false;
+      formCadastro.hidden = true;
+    });
+
+    tabCadastro.addEventListener('click', async () => {
+      clearMsg();
+      tabCadastro.classList.add('active');
+      tabLogin.classList.remove('active');
+      formLogin.hidden = true;
+      formCadastro.hidden = false;
+      await carregarClasses();
+    });
+
+    async function carregarClasses() {
+      const select = document.querySelector('#cad-classe');
+      if (select.dataset.loaded === '1') return;
+
+      try {
+        const resp = await fetch('/api/cadastro/classes', { headers: { Accept: 'application/json' } });
+        const classes = await resp.json();
+        select.innerHTML = '<option value="">Selecione sua turma...</option>';
+        classes.forEach(c => {
+          const opt = document.createElement('option');
+          opt.value = c.id_classe;
+          opt.textContent = `${c.ano.descritivo} - ${c.curso.descritivo} (${c.periodo.descritivo}) - ${c.etec.descritivo}`;
+          select.appendChild(opt);
+        });
+        select.dataset.loaded = '1';
+      } catch {
+        select.innerHTML = '<option value="">Erro ao carregar turmas</option>';
+      }
+    }
+
+    const rmInput = document.querySelector('#cad-rm');
+    rmInput.addEventListener('input', () => {
+      const digitos = rmInput.value.replace(/\D/g, '').slice(0, 7);
+      if (rmInput.value !== digitos) {
+        rmInput.value = digitos;
+      }
+    });
+
+    formLogin.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      clearMsg();
+
+      const email = document.querySelector('#login-email').value;
+      const senha = document.querySelector('#login-senha').value;
+
+      const resp = await fetch('/api/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+        body: JSON.stringify({ email, senha }),
+      });
+
+      const data = await resp.json();
+      if (!resp.ok) {
+        showMsg(data.message || 'Erro ao fazer login.', 'error');
+        return;
+      }
+
+      localStorage.setItem('token', data.token);
+      localStorage.setItem('usuario', JSON.stringify(data.usuario));
+      window.location.href = destinoPorUsuario(data.usuario);
+    });
+
+    formCadastro.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      clearMsg();
+
+      const payload = {
+        email: document.querySelector('#cad-email').value,
+        rm: document.querySelector('#cad-rm').value,
+        id_classe: document.querySelector('#cad-classe').value,
+        senha: document.querySelector('#cad-senha').value,
+        senha_confirmation: document.querySelector('#cad-senha-conf').value,
+      };
+
+      const resp = await fetch('/api/cadastro', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+        body: JSON.stringify(payload),
+      });
+
+      const data = await resp.json();
+      if (!resp.ok) {
+        const firstErr = data.errors ? Object.values(data.errors)[0][0] : (data.message || 'Erro no cadastro.');
+        showMsg(firstErr, 'error');
+        return;
+      }
+
+      formCadastro.reset();
+      tabLogin.click();
+      showMsg('Cadastro realizado! Faça login para continuar.', 'success');
+    });
+  </script>
+</body>
+</html>

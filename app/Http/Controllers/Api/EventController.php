@@ -145,7 +145,9 @@ class EventController extends Controller
             'kind' => $kind,
             'letivo' => (bool) $evento->letivo,
             'sala' => $evento->sala?->descritivo,
-            'classe' => $evento->classe?->nome_formatado,
+            'classe' => $evento->classe
+                ? trim(($evento->classe->ano?->descritivo ?? '').' '.($evento->classe->curso?->descritivo ?? ''))
+                : null,
             'autor' => $autorCargo ?: 'Coordenação',
             'inscrito' => in_array($evento->id_evento, $subscribedIds, true),
         ];

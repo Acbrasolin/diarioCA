@@ -86,7 +86,7 @@ class AuthController extends Controller
             'pode_publicar' => (bool) ($usuario->aluno?->pode_publicar ?? false),
             'classe' => $classe ? [
                 'id' => $classe->id_classe,
-                'nome' => $classe->nome_formatado,
+                'nome' => trim(($classe->ano?->descritivo ?? '').' '.($classe->curso?->descritivo ?? '')),
                 'curso' => $classe->curso?->descritivo,
                 'periodo' => $classe->periodo?->descritivo,
                 'ano' => is_numeric($classe->ano?->descritivo)

@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#f5f8ff" />
+  <title>Coordenação — Eventos | Diário CA</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css?v=20261211-1" />
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar">
+      <a class="brand" href="/coordenador.html" aria-label="Diário CA, painel da coordenação">
+        <span class="brand-mark"><span></span><i></i></span>
+        <span class="brand-name">diário<span>CA</span><small>PORTAL ESCOLAR</small></span>
+      </a>
+      <div class="school-chip"><span class="school-dot"></span><span>ETEC<small>Coordenação</small></span><span class="chevron">⌄</span></div>
+      <p class="nav-caption">PAINEL DA COORDENAÇÃO</p>
+      <nav class="main-nav" aria-label="Navegação da coordenação">
+        <a href="#solicitacoes" class="nav-item active"><span class="nav-icon">▦</span>Eventos e solicitações</a>
+        <a href="/reservas.html" class="nav-item"><span class="nav-icon">⌑</span>Reservar espaço</a>
+        <a href="/ajuda.html" class="nav-item"><span class="nav-icon">?</span>Ajuda e suporte</a>
+        <a href="#reclamacoes" class="nav-item"><span class="nav-icon">✎</span>Reclamações</a>
+        <a href="#publicacoes" class="nav-item"><span class="nav-icon">✧</span>Autorizar publicação</a>
+        <a href="#calendario" class="nav-item"><span class="nav-icon">▦</span>Calendário</a>
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="help-card"><span class="help-spark">✳</span><strong>Fluxo de aprovação</strong><p>Ao aprovar, o evento entra no calendário e o aluno é notificado.</p></div>
+        <button class="profile" type="button"><span class="avatar">CO</span><span class="profile-info"><b>coordenador@cps.sp.gov.br</b><small>Coordenador de curso</small></span><span class="more">···</span></button>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <header class="topbar">
+        <button class="mobile-menu icon-button" id="menu-toggle" aria-label="Abrir menu">☰</button>
+        <div class="breadcrumb">Painel da coordenação <span>/</span> <b>Eventos</b></div>
+        <div class="top-actions"><span class="top-divider"></span><div class="top-user"><span class="avatar small-avatar">CO</span><span><b>Coordenação</b><small>Coordenador</small></span><span class="chevron">⌄</span></div><button class="text-button" id="logout-btn" type="button" style="color:#c0392b">Sair</button></div>
+      </header>
+
+      <div class="page-wrap">
+        <section class="welcome-row">
+          <div>
+            <p class="eyebrow"><span class="sun">☼</span> PAINEL DA COORDENAÇÃO</p>
+            <h1>Solicitações de eventos</h1>
+            <p class="welcome-sub">Analise as propostas dos alunos e mantenha o calendário da escola atualizado.</p>
+          </div>
+          <button class="outline-button compact-button" id="recarregar" type="button">Atualizar <span>↻</span></button>
+        </section>
+
+        <section class="stats-grid" aria-label="Resumo das solicitações">
+          <article class="stat-card"><span class="stat-icon blue-icon">▤</span><div><small>Total recebidas</small><b id="stat-total">0</b></div></article>
+          <article class="stat-card"><span class="stat-icon coral-icon">◷</span><div><small>Aguardando análise</small><b id="stat-pendentes">0</b></div></article>
+          <article class="stat-card"><span class="stat-icon mint-icon">✓</span><div><small>Aprovadas</small><b id="stat-aprovadas">0</b></div></article>
+          <article class="stat-card"><span class="stat-icon lilac-icon">✕</span><div><small>Recusadas</small><b id="stat-recusadas">0</b></div></article>
+        </section>
+
+        <section class="panel" id="solicitacoes">
+          <div class="panel-heading">
+            <div><p class="eyebrow">FLUXO DE APROVAÇÃO</p><h2>Propostas recebidas</h2></div>
+            <span class="approved-label" id="atualizado-em"></span>
+          </div>
+          <div class="filters" role="tablist" aria-label="Filtrar solicitações">
+            <button class="filter active" data-filtro="pendente" role="tab" aria-selected="true">Pendentes <span id="count-pendente">0</span></button>
+            <button class="filter" data-filtro="aprovada" role="tab" aria-selected="false">Aprovadas <span id="count-aprovada">0</span></button>
+            <button class="filter" data-filtro="recusada" role="tab" aria-selected="false">Recusadas <span id="count-recusada">0</span></button>
+            <button class="filter" data-filtro="todas" role="tab" aria-selected="false">Todas <span id="count-todas">0</span></button>
+          </div>
+          <div class="coord-list" id="lista-solicitacoes"></div>
+          <div class="empty-state" id="lista-vazia" hidden><span>✧</span><b>Nada por aqui</b><p>Não há solicitações neste filtro.</p></div>
+        </section>
+
+        <section class="calendar-view coordinator-calendar" id="calendario" aria-labelledby="coord-cal-title">
+          <div class="panel calendar-main-panel">
+            <div class="panel-heading calendar-toolbar">
+              <div>
+                <p class="eyebrow">AGENDA INTEGRADA</p>
+                <h2 id="coord-cal-title" aria-live="polite"></h2>
+              </div>
+              <div class="calendar-controls">
+                <button type="button" class="outline-button cal-nav-btn" id="coord-cal-prev" aria-label="Mês anterior">‹</button>
+                <button type="button" class="outline-button cal-nav-btn" id="coord-cal-today">Hoje</button>
+                <button type="button" class="outline-button cal-nav-btn" id="coord-cal-next" aria-label="Próximo mês">›</button>
+                <button type="button" class="primary-button" id="coord-cal-new">＋ Novo compromisso</button>
+              </div>
+            </div>
+
+            <div class="calendar-filter-row">
+              <div class="filters" id="coord-cal-filters" role="tablist" aria-label="Filtrar calendário">
+                <button class="filter active" data-cal-filter="all" role="tab" aria-selected="true">Tudo</button>
+                <button class="filter" data-cal-filter="pessoal" role="tab" aria-selected="false">Pessoal</button>
+                <button class="filter" data-cal-filter="turma" role="tab" aria-selected="false">Turma / Turno</button>
+                <button class="filter" data-cal-filter="escola" role="tab" aria-selected="false">Eventos da escola</button>
+              </div>
+              <label class="calendar-class-filter toolbar-field">Turma
+                <select id="coord-cal-class">
+                  <option value="">Todas as turmas</option>
+                </select>
+              </label>
+            </div>
+
+            <div class="calendar-weekdays" aria-hidden="true">
+              <span>DOM</span><span>SEG</span><span>TER</span><span>QUA</span><span>QUI</span><span>SEX</span><span>SÁB</span>
+            </div>
+            <div class="calendar-grid" id="coord-cal-grid" role="group" aria-label="Dias do mês"></div>
+          </div>
+
+          <aside class="panel calendar-side-panel" aria-labelledby="coord-cal-day-title">
+            <div class="panel-heading">
+              <div>
+                <p class="eyebrow">COMPROMISSOS DO DIA</p>
+                <h3 id="coord-cal-day-title">Selecione um dia</h3>
+              </div>
+            </div>
+            <div class="calendar-day-list" id="coord-cal-day-list"></div>
+          </aside>
+        </section>
+
+        <section class="panel coordinator-complaints" id="reclamacoes" aria-labelledby="coord-reclamacoes-title">
+          <div class="panel-heading">
+            <div>
+              <p class="eyebrow">ATENDIMENTO AOS ALUNOS</p>
+              <h2 id="coord-reclamacoes-title">Reclamações e dúvidas</h2>
+              <p class="welcome-sub">Acompanhe as mensagens enviadas pelos alunos e responda pelo portal.</p>
+            </div>
+            <button class="outline-button compact-button complaint-refresh" id="coord-reclamacoes-atualizar" type="button">Atualizar <span>↻</span></button>
+          </div>
+          <div class="filters" id="coord-reclamacoes-filtros" role="tablist" aria-label="Filtrar reclamações">
+            <button class="filter active" data-complaint-filter="pending" role="tab" aria-selected="true">Pendentes <span id="coord-count-pending">0</span></button>
+            <button class="filter" data-complaint-filter="progress" role="tab" aria-selected="false">Em andamento <span id="coord-count-progress">0</span></button>
+            <button class="filter" data-complaint-filter="closed" role="tab" aria-selected="false">Concluídas <span id="coord-count-closed">0</span></button>
+            <button class="filter" data-complaint-filter="all" role="tab" aria-selected="false">Todas <span id="coord-count-all">0</span></button>
+          </div>
+          <div class="coord-list" id="coord-reclamacoes-list"></div>
+          <div class="empty-state" id="coord-reclamacoes-vazia" hidden>
+            <span>✧</span>
+            <b>Nenhuma mensagem neste filtro</b>
+            <p>Quando um aluno enviar uma dúvida ou reclamação, ela aparecerá aqui.</p>
+          </div>
+        </section>
+
+        <section class="panel" id="publicacoes" aria-labelledby="coord-publicacoes-title">
+          <div class="panel-heading">
+            <div>
+              <p class="eyebrow">AUTORIZAÇÕES DE PUBLICAÇÃO</p>
+              <h2 id="coord-publicacoes-title">Pedidos para publicar no mural</h2>
+              <p class="welcome-sub">Aprove o pedido para liberar a criação de eventos pelo aluno no mural e no calendário.</p>
+            </div>
+            <button class="outline-button compact-button" id="coord-publicacoes-atualizar" type="button">Atualizar <span>↻</span></button>
+          </div>
+          <div class="coord-list" id="coord-publicacoes-list"></div>
+          <div class="empty-state" id="coord-publicacoes-vazia" hidden>
+            <span>✧</span>
+            <b>Nenhum pedido no momento</b>
+            <p>Quando um aluno solicitar autorização para publicar, o pedido aparecerá aqui.</p>
+          </div>
+        </section>
+
+        <dialog class="conversation-dialog coordinator-conversation-dialog" id="coord-conversa-dialog" aria-labelledby="coord-conversa-title" aria-describedby="coord-conversa-intro">
+          <div class="conversation-header">
+            <div>
+              <p class="eyebrow">ATENDIMENTO AO ALUNO</p>
+              <h2 id="coord-conversa-title">Conversa</h2>
+            </div>
+            <button class="conversation-close" id="coord-conversa-fechar" type="button" aria-label="Fechar conversa">×</button>
+          </div>
+          <p class="conversation-intro" id="coord-conversa-intro">Leia a mensagem e escreva uma resposta ao aluno.</p>
+          <div class="conversation-thread" id="coord-conversa-historico" role="log" aria-live="polite" aria-label="Histórico da conversa"></div>
+          <form class="conversation-form" id="coord-conversa-form">
+            <label for="coord-conversa-status">Situação após a resposta</label>
+            <select id="coord-conversa-status">
+              <option value="5">Concluída</option>
+              <option value="2">Em andamento</option>
+              <option value="3">Recusada</option>
+            </select>
+            <label for="coord-conversa-resposta">Sua resposta</label>
+            <textarea id="coord-conversa-resposta" rows="4" minlength="3" maxlength="2000" required placeholder="Escreva uma resposta clara e acolhedora..."></textarea>
+            <p class="conversation-error" id="coord-conversa-erro" role="alert" tabindex="-1" hidden></p>
+            <div class="conversation-actions">
+              <button class="outline-button compact-button" id="coord-conversa-cancelar" type="button">Cancelar</button>
+              <button class="primary-button" id="coord-conversa-enviar" type="submit">Enviar resposta <span aria-hidden="true">→</span></button>
+            </div>
+          </form>
+        </dialog>
+
+        <dialog class="conversation-dialog coordinator-calendar-dialog" id="coord-cal-dialog" aria-labelledby="coord-cal-dialog-title">
+          <div class="conversation-header">
+            <div>
+              <p class="eyebrow">AGENDA INTEGRADA</p>
+              <h2 id="coord-cal-dialog-title">Novo compromisso</h2>
+            </div>
+            <button class="conversation-close" id="coord-cal-fechar" type="button" aria-label="Fechar formulário">×</button>
+          </div>
+          <form class="conversation-form" id="coord-cal-form">
+            <input type="hidden" id="coord-cal-event-id" />
+            <label for="coord-cal-type">Tipo de calendário</label>
+            <select id="coord-cal-type" required>
+              <option value="pessoal">Calendário pessoal</option>
+              <option value="turma">Calendário da turma / turno</option>
+            </select>
+            <label id="coord-cal-class-label" for="coord-cal-event-class" hidden>Turma</label>
+            <select id="coord-cal-event-class" hidden>
+              <option value="">Selecione uma turma</option>
+            </select>
+            <label for="coord-cal-title-input">Título</label>
+            <input id="coord-cal-title-input" type="text" maxlength="120" required placeholder="Ex.: Reunião pedagógica" />
+            <div class="coord-calendar-time-row">
+              <label for="coord-cal-date">Data<input id="coord-cal-date" type="date" required /></label>
+              <label for="coord-cal-start">Início<input id="coord-cal-start" type="time" /></label>
+              <label for="coord-cal-end">Fim<input id="coord-cal-end" type="time" /></label>
+            </div>
+            <label for="coord-cal-description">Descrição <span>(opcional)</span></label>
+            <textarea id="coord-cal-description" rows="3" maxlength="1000" placeholder="Detalhes, sala ou observações"></textarea>
+            <p class="conversation-error" id="coord-cal-erro" role="alert" tabindex="-1" hidden></p>
+            <div class="conversation-actions">
+              <button class="outline-button compact-button" id="coord-cal-cancelar" type="button">Cancelar</button>
+              <button class="primary-button" type="submit">Salvar compromisso <span aria-hidden="true">→</span></button>
+            </div>
+          </form>
+        </dialog>
+
+        <footer class="footer"><span>© 2026 Diário CA</span><span>Feito para aproximar a nossa comunidade <i>♥</i></span><a href="/coordenador.html">Painel da coordenação</a></footer>
+      </div>
+    </main>
+  </div>
+
+  <div class="toast" id="toast" role="status"></div>
+  <script src="coord-common.js?v=20261211-1"></script>
+  <script src="coordenador.js?v=20261211-1"></script>
+</body>
+</html>

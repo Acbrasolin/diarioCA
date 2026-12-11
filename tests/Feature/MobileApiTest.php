@@ -15,7 +15,7 @@ class MobileApiTest extends TestCase
         $this->seed(DatabaseSeeder::class);
 
         $loginResponse = $this->postJson('/api/auth/login', [
-            'email' => 'sophia.lima@etec.sp.gov.br',
+            'email' => 'aluno1@aluno.cps.sp.gov.br',
             'password' => '123456',
         ]);
 
@@ -30,7 +30,7 @@ class MobileApiTest extends TestCase
 
         $this->getJson('/api/auth/me', $headers)
             ->assertOk()
-            ->assertJsonPath('user.email', 'sophia.lima@etec.sp.gov.br');
+            ->assertJsonPath('user.email', 'aluno1@aluno.cps.sp.gov.br');
 
         $events = $this->getJson('/api/events', $headers)
             ->assertOk()

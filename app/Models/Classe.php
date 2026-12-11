@@ -4,11 +4,14 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Classe extends Model
 {
     protected $table = 'classes';
+
     protected $primaryKey = 'id_classe';
+
     public $timestamps = false;
 
     protected $fillable = [
@@ -38,10 +41,28 @@ class Classe extends Model
         return $this->belongsTo(Etec::class, 'id_etec', 'id_etec');
     }
 
-    public function getNomeFormatadoAttribute(): string
+    public function alunos(): HasMany
     {
-        $ano = $this->ano?->descritivo ?? '';
-        $curso = $this->curso?->descritivo ?? '';
-        return trim("{$ano} {$curso}");
+        return $this->hasMany(UsuarioAluno::class, 'id_classe', 'id_classe');
+    }
+
+    public function eventos(): HasMany
+    {
+        return $this->hasMany(Evento::class, 'id_classe', 'id_classe');
+    }
+
+    public function aulasSemana(): HasMany
+    {
+        return $this->hasMany(AulaSemana::class, 'id_classe', 'id_classe');
+    }
+
+    public function solicitacoesEventos(): HasMany
+    {
+        return $this->hasMany(SolicitacaoEvento::class, 'id_classe', 'id_classe');
+    }
+
+    public function getRotuloAttribute(): string
+    {
+        return "{$this->ano->descritivo} - {$this->curso->descritivo} ({$this->periodo->descritivo}) - {$this->etec->descritivo}";
     }
 }

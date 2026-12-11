@@ -1,0 +1,307 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#f5f8ff" />
+  <title>Ajuda e suporte — Diário CA</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css?v=20261211-1" />
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar">
+      <a class="brand" href="/index.html" id="brand-link" aria-label="Diário CA, início">
+        <span class="brand-mark"><span></span><i></i></span>
+        <span class="brand-name">diário<span>CA</span><small>PORTAL ESCOLAR</small></span>
+      </a>
+      <div class="school-chip"><span class="school-dot"></span><span>Etec Professor Camargo Aranha<small>Portal escolar</small></span><span class="chevron">⌄</span></div>
+      <p class="nav-caption" id="nav-caption">MENU PRINCIPAL</p>
+      <nav class="main-nav" id="sidebar-nav" aria-label="Navegação principal">
+        <a href="/index.html" class="nav-item"><span class="nav-icon">⌂</span>Início</a>
+        <a href="/index.html#mural" class="nav-item"><span class="nav-icon">▤</span>Mural</a>
+        <a href="/index.html#calendario" class="nav-item"><span class="nav-icon">▦</span>Calendário</a>
+        <a href="/reservas.html" class="nav-item"><span class="nav-icon">⌑</span>Reservar espaço</a>
+      </nav>
+      <p class="nav-caption secondary-caption" id="quick-caption">ACESSO RÁPIDO</p>
+      <nav class="main-nav" id="sidebar-quick-nav" aria-label="Acesso rápido">
+        <a href="/index.html#eventos" class="nav-item"><span class="nav-icon">♡</span>Meus eventos</a>
+        <a href="/ajuda.html" class="nav-item active"><span class="nav-icon">?</span>Ajuda e suporte</a>
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="help-card">
+          <span class="help-spark">✳</span>
+          <strong>Precisa de ajuda?</strong>
+          <p>Consulte os guias ou envie uma mensagem diretamente para a coordenação.</p>
+          <a href="#suporte-form">Abrir atendimento <span>↗</span></a>
+        </div>
+        <button class="profile" type="button">
+          <span class="avatar">--</span>
+          <span class="profile-info"><b>Carregando...</b><small>Portal escolar</small></span>
+          <span class="more">···</span>
+        </button>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <header class="topbar">
+        <button class="mobile-menu icon-button" id="menu-toggle" aria-label="Abrir menu">☰</button>
+        <div class="breadcrumb"><span id="breadcrumb-root" style="padding:0;color:#9ca7b7">Portal escolar</span> <span>/</span> <b>Ajuda e suporte</b></div>
+        <div class="top-actions">
+          <span class="top-divider"></span>
+          <div class="top-user">
+            <span class="avatar small-avatar">--</span>
+            <span><b>Usuário</b><small>Carregando</small></span>
+            <span class="chevron">⌄</span>
+          </div>
+          <button class="text-button" id="logout-btn" type="button" style="color:#c0392b">Sair</button>
+        </div>
+      </header>
+
+      <div class="page-wrap">
+        <section class="welcome-row">
+          <div>
+            <p class="eyebrow"><span class="sun">☼</span> CENTRAL DE AJUDA</p>
+            <h1>Ajuda e suporte</h1>
+            <p class="welcome-sub">Orientações rápidas para resolver problemas no portal e canais de contato do corpo docente e da escola.</p>
+          </div>
+          <div class="page-actions">
+            <a class="outline-button compact-button" href="/reservas.html" style="text-decoration:none">Ver reservas <span>→</span></a>
+            <a class="primary-button" href="#suporte-form" style="text-decoration:none"><span>?</span> Enviar mensagem</a>
+          </div>
+        </section>
+
+        <section class="stats-grid" aria-label="Informações gerais de atendimento">
+          <article class="stat-card">
+            <span class="stat-icon blue-icon">◷</span>
+            <div><small>Horário escolar</small><b>07:30 <span>às 21:30</span></b></div>
+          </article>
+          <article class="stat-card">
+            <span class="stat-icon mint-icon">⌂</span>
+            <div><small>Atendimento presencial</small><b>Secretaria <span>e Coord.</span></b></div>
+          </article>
+          <article class="stat-card">
+            <span class="stat-icon lilac-icon">✉</span>
+            <div><small>Canal institucional</small><b>@cps <span>.sp.gov.br</span></b></div>
+          </article>
+          <article class="stat-card">
+            <span class="stat-icon coral-icon">✎</span>
+            <div><small>Atendimentos no portal</small><b id="stat-chamados">0</b></div>
+          </article>
+        </section>
+
+        <section class="panel" id="faq">
+          <div class="panel-heading">
+            <div>
+              <p class="eyebrow">SOLUÇÃO DE PROBLEMAS</p>
+              <h2>Perguntas frequentes e guias rápidos</h2>
+            </div>
+          </div>
+
+          <div class="toolbar-filters">
+            <label class="toolbar-field toolbar-search">
+              <span>Pesquisar dúvida</span>
+              <input type="search" id="faq-busca" placeholder="Ex.: reserva, senha, RM, conflito, evento..." />
+            </label>
+          </div>
+
+          <div class="filters" role="tablist" aria-label="Filtrar tópicos de ajuda">
+            <button class="filter active" data-faq-cat="todas" role="tab" aria-selected="true">Todos</button>
+            <button class="filter" data-faq-cat="reservas" role="tab" aria-selected="false">Reservas de espaço</button>
+            <button class="filter" data-faq-cat="acesso" role="tab" aria-selected="false">Acesso e cadastro</button>
+            <button class="filter" data-faq-cat="eventos" role="tab" aria-selected="false">Eventos e mural</button>
+            <button class="filter" data-faq-cat="docente" role="tab" aria-selected="false">Corpo docente e aulas</button>
+          </div>
+
+          <div class="help-faq-grid" id="faq-lista">
+            <article class="help-topic-card" data-cat="reservas">
+              <span class="tipo-tag">Reservas de espaço</span>
+              <h3>Como fazer uma reserva e acompanhar quem aprovou?</h3>
+              <p>Acesse a aba <b>Reservar espaço</b> no menu lateral, clique em <b>＋ Nova reserva</b>, escolha a sala, a data e os horários de início e término. Na própria tela você vê todas as salas reservadas, quem solicitou e qual coordenador aprovou.</p>
+            </article>
+            <article class="help-topic-card" data-cat="reservas">
+              <span class="tipo-tag">Reservas de espaço</span>
+              <h3>Apareceu "sala já ocupada no horário informado"</h3>
+              <p>Esse aviso indica que já existe uma reserva confirmada para aquela sala na mesma data e faixa de horário. Consulte o mapa de salas e a tabela <b>Salas reservadas</b> para escolher outro horário livre ou outro ambiente.</p>
+            </article>
+            <article class="help-topic-card" data-cat="acesso">
+              <span class="tipo-tag geral">Acesso e cadastro</span>
+              <h3>Não consigo fazer login ou esqueci minha senha</h3>
+              <p>Verifique se está usando seu e-mail institucional (<code>@aluno.cps.sp.gov.br</code> para alunos ou <code>@cps.sp.gov.br</code> para coordenadores). Caso tenha esquecido a senha ou precise corrigir seu RM/turma, procure a Secretaria Acadêmica ou a Coordenação.</p>
+            </article>
+            <article class="help-topic-card" data-cat="acesso">
+              <span class="tipo-tag geral">Acesso e cadastro</span>
+              <h3>Erro ao cadastrar aluno (e-mail ou RM)</h3>
+              <p>O cadastro de aluno aceita apenas e-mails terminados em <code>@aluno.cps.sp.gov.br</code>, RM numérico de até 7 dígitos e seleção obrigatória da turma vinculada à Etec Professor Camargo Aranha.</p>
+            </article>
+            <article class="help-topic-card" data-cat="eventos">
+              <span class="tipo-tag">Eventos e mural</span>
+              <h3>Como me inscrever ou ver meus eventos inscritos?</h3>
+              <p>No <b>Mural da escola</b>, clique em <b>Inscrever-se ＋</b> no card do evento desejado. Para visualizar apenas os eventos em que você já participa, clique em <b>Meus eventos</b> no menu lateral.</p>
+            </article>
+            <article class="help-topic-card" data-cat="docente">
+              <span class="tipo-tag">Corpo docente e aulas</span>
+              <h3>Dúvidas sobre aulas, laboratórios ou orientações de TCC</h3>
+              <p>Assuntos de conteúdo das disciplinas, datas de provas e uso de laboratórios durante o horário regular devem ser alinhados com o professor responsável da matéria ou com o coordenador do seu curso.</p>
+            </article>
+          </div>
+          <div class="empty-state" id="faq-vazio" hidden>
+            <span>✧</span>
+            <b>Nenhum tópico encontrado</b>
+            <p>Tente outro termo de busca ou envie sua dúvida no formulário abaixo.</p>
+          </div>
+        </section>
+
+        <section class="panel" id="contatos-docentes" style="margin-top:20px">
+          <div class="panel-heading">
+            <div>
+              <p class="eyebrow">CORPO DOCENTE E SETORES</p>
+              <h2>Contatos da escola e coordenação</h2>
+            </div>
+          </div>
+
+          <div class="contacts-grid">
+            <article class="contact-card">
+              <div class="contact-head">
+                <span class="stat-icon blue-icon">♜</span>
+                <div>
+                  <span class="tipo-tag geral">Administração</span>
+                  <h3>Coordenação Geral</h3>
+                </div>
+              </div>
+              <p>Suporte administrativo da plataforma, liberação de acessos de coordenadores e assuntos gerais da ETEC.</p>
+              <div class="contact-meta">
+                <span><b>E-mail:</b> geral@cps.sp.gov.br</span>
+                <span><b>Atendimento:</b> Segunda a sexta · 08h às 17h</span>
+              </div>
+            </article>
+
+            <article class="contact-card">
+              <div class="contact-head">
+                <span class="stat-icon mint-icon">▦</span>
+                <div>
+                  <span class="tipo-tag">Pedagógico e Reservas</span>
+                  <h3>Coordenação de Curso</h3>
+                </div>
+              </div>
+              <p>Aprovação de reservas de espaços, eventos de turma, grade horária e acompanhamento pedagógico dos alunos.</p>
+              <div class="contact-meta">
+                <span><b>DS e Tecnologia:</b> coordenador@cps.sp.gov.br</span>
+                <span><b>Gastronomia e demais cursos:</b> coordenador2@cps.sp.gov.br</span>
+              </div>
+            </article>
+
+            <article class="contact-card">
+              <div class="contact-head">
+                <span class="stat-icon coral-icon">✎</span>
+                <div>
+                  <span class="tipo-tag">Ensino</span>
+                  <h3>Corpo Docente (Professores)</h3>
+                </div>
+              </div>
+              <p>Orientações sobre atividades em aula, projetos integradores, TCC e acompanhamento de atividades em sala.</p>
+              <div class="contact-meta">
+                <span><b>Canal:</b> Sala dos professores / turno da turma</span>
+                <span><b>Dica:</b> Use também o portal para registrar solicitações formais</span>
+              </div>
+            </article>
+
+            <article class="contact-card">
+              <div class="contact-head">
+                <span class="stat-icon lilac-icon">⌂</span>
+                <div>
+                  <span class="tipo-tag">Documentação</span>
+                  <h3>Secretaria Acadêmica</h3>
+                </div>
+              </div>
+              <p>Atualização cadastral, conferência de RM, mudança de turma, declarações escolares e recuperação de acesso.</p>
+              <div class="contact-meta">
+                <span><b>Local:</b> Bloco Administrativo · Etec Professor Camargo Aranha</span>
+                <span><b>Horário:</b> Manhã, tarde e noite (dias letivos)</span>
+              </div>
+            </article>
+          </div>
+        </section>
+
+        <section class="panel" id="suporte-form" style="margin-top:20px">
+          <div class="panel-heading">
+            <div>
+              <p class="eyebrow">ATENDIMENTO NO PORTAL</p>
+              <h2>Enviar dúvida ou ocorrência</h2>
+            </div>
+            <button class="outline-button compact-button" id="recarregar-chamados" type="button">Atualizar <span>↻</span></button>
+          </div>
+
+          <form id="form-suporte" class="support-form">
+            <div class="form-row">
+              <label>Categoria do assunto
+                <select id="suporte-categoria" required>
+                  <option value="">Carregando categorias...</option>
+                </select>
+              </label>
+              <div class="support-hint">
+                <b>Como funciona?</b>
+                <p>Sua mensagem fica salva no sistema para análise da coordenação e você recebe uma notificação quando houver resposta.</p>
+              </div>
+            </div>
+            <label>Descreva o problema ou solicitação
+              <textarea id="suporte-descricao" rows="3" required minlength="5" placeholder="Explique o que aconteceu, a sala/evento envolvido ou qual professor/setor precisa de retorno..."></textarea>
+            </label>
+            <label>Anexar documento (opcional)
+              <input type="file" id="suporte-arquivo" accept=".pdf,.png,.jpg,.jpeg,.doc,.docx" />
+            </label>
+            <p class="support-hint-note">Aceita PDF, imagem ou documento do Word com até 5 MB. Use este campo para enviar atestados, declarações ou comprovantes à coordenação.</p>
+            <button class="primary-button" type="submit">Enviar para atendimento <span>→</span></button>
+          </form>
+
+          <div class="coord-list" id="lista-chamados" style="margin-top:20px"></div>
+          <div class="empty-state" id="chamados-vazio" hidden>
+            <span>✧</span>
+            <b>Nenhuma solicitação registrada ainda</b>
+            <p>Quando você enviar uma dúvida ou ocorrência, o status e a resposta aparecerão aqui.</p>
+          </div>
+        </section>
+
+        <dialog class="conversation-dialog" id="conversa-dialog" aria-labelledby="conversa-titulo" aria-describedby="conversa-intro">
+          <div class="conversation-header">
+            <div>
+              <p class="eyebrow">ATENDIMENTO AO ALUNO</p>
+              <h2 id="conversa-titulo">Responder ao aluno</h2>
+            </div>
+            <button class="conversation-close" id="fechar-conversa" type="button" aria-label="Fechar conversa">×</button>
+          </div>
+          <p class="conversation-intro" id="conversa-intro">Leia a mensagem do aluno e escreva uma resposta. O aluno será notificado quando você enviar.</p>
+          <div class="conversation-thread" id="conversa-historico" role="log" aria-live="polite" aria-label="Histórico da conversa"></div>
+          <form id="form-resposta-conversa" class="conversation-form">
+            <label for="conversa-status">Situação após a resposta</label>
+            <select id="conversa-status" name="id_status">
+              <option value="5">Concluída</option>
+              <option value="2">Em andamento</option>
+              <option value="3">Recusada</option>
+            </select>
+            <label for="conversa-resposta">Sua resposta</label>
+            <textarea id="conversa-resposta" name="resposta" rows="4" minlength="3" maxlength="2000" required placeholder="Escreva uma resposta clara e acolhedora..." autofocus></textarea>
+            <p class="conversation-error" id="conversa-erro" role="alert" tabindex="-1" hidden></p>
+            <div class="conversation-actions">
+              <button class="outline-button compact-button" id="cancelar-conversa" type="button">Cancelar</button>
+              <button class="primary-button" id="enviar-resposta" type="submit">Enviar resposta <span aria-hidden="true">→</span></button>
+            </div>
+          </form>
+        </dialog>
+
+        <footer class="footer">
+          <span>© 2026 Diário CA</span>
+          <span>Suporte à comunidade escolar <i>♥</i></span>
+          <a href="/index.html" id="footer-back">Voltar ao início</a>
+        </footer>
+      </div>
+    </main>
+  </div>
+
+  <div class="toast" id="toast" role="status"></div>
+  <script src="coord-common.js?v=20261211-1"></script>
+  <script src="ajuda.js?v=20261211-1"></script>
+</body>
+</html>

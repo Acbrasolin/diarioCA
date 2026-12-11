@@ -1,89 +1,221 @@
-# Diário CA
+# Diário CA — Portal Escolar
 
-Portal escolar do Colégio de Aplicação composto por:
-- **Protótipo Web Estático** na raiz (`index.html`, `styles.css`, `app.js`).
-- **Back-end API (Laravel + Sanctum)** na raiz (`app/`, `routes/api.php`, `database/`).
-- **Aplicativo Mobile (React Native + Expo + TypeScript)** em [`mobile/`](mobile/).
+Aplicação web para gestão acadêmica e comunicação escolar (ETEC), construída com **Laravel 13**, autenticação via **Laravel Sanctum** e interface frontend estática em HTML, CSS e JavaScript vanilla.
 
 ---
 
-## 1. Protótipo Web (estático)
+## Sumário
 
-Abra `index.html` diretamente no navegador (não requer servidor ou dependências).
+- [Visão Geral](#visão-geral)
+- [Tecnologias Utilizadas](#tecnologias-utilizadas)
+- [Pré-requisitos](#pré-requisitos)
+- [Instalação e Inicialização](#instalação-e-inicialização)
+- [Perfis de Acesso e Funcionalidades](#perfis-de-acesso-e-funcionalidades)
+- [Estrutura do Projeto](#estrutura-do-projeto)
+- [Principais Endpoints da API](#principais-endpoints-da-api)
+- [Testes](#testes)
 
 ---
 
-## 2. Back-end Laravel (API)
+## Visão Geral
 
-### Pré-requisitos
-- PHP `^8.3`
-- Composer
-- SQLite (padrão em `.env.example`) ou MySQL/PostgreSQL
+O **Diário CA** centraliza a rotina escolar entre **Alunos**, **Coordenadores** e **Coordenador Geral**, oferecendo controle de eventos, inscrições, reservas de espaços, autorizações de publicação, grade horária semanal, salas físicas, reclamações/suporte e notificações.
 
-### Instalação e execução
+---
 
-```bash
-composer install
-cp .env.example .env   # no PowerShell: Copy-Item .env.example .env
-php artisan key:generate
-php artisan migrate --seed
-php artisan serve --host=0.0.0.0 --port=8000
+## Tecnologias Utilizadas
+
+- **Backend:** PHP `^8.3`, Laravel `^13.17`, Laravel Sanctum `^4.0`
+- **Banco de Dados:** SQLite (padrão local em `database/database.sqlite`, configurável via `.env`)
+- **Frontend:** HTML5, CSS3, JavaScript (servido diretamente de `public/`)
+- **Build / Dev Tools:** Vite `^8.0`, Tailwind CSS `^4.0`, PHPUnit `^12.5`, Laravel Pint
+
+---
+
+## Pré-requisitos
+
+- **PHP 8.3+** (com extensões padrão do Laravel: `pdo_sqlite`, `mbstring`, `openssl`, `fileinfo`, etc.)
+- **Composer**
+- **Node.js e npm** *(opcional — necessário apenas caso utilize os scripts do Vite)*
+
+---
+
+## Instalação e Inicialização
+
+1. **Clone o repositório e acesse a pasta do projeto:**
+   ```bash
+   git clone <url-do-repositorio>
+   cd diarioCA
+   ```
+
+2. **Instale as dependências PHP:**
+   ```bash
+   composer install
+   ```
+
+3. **Configure o arquivo de ambiente:**
+   ```bash
+   cp .env.example .env
+   ```
+   *(No Windows PowerShell: `Copy-Item .env.example .env`)*
+
+4. **Gere a chave da aplicação:**
+   ```bash
+   php artisan key:generate
+   ```
+
+5. **Crie o banco SQLite, execute as migrations e popule os dados iniciais:**
+   ```bash
+   # Windows PowerShell
+   New-Item -ItemType File -Path database/database.sqlite -Force | Out-Null
+
+   # Linux / macOS
+   touch database/database.sqlite
+
+   php artisan migrate --seed
+   ```
+
+6. **Inicie o servidor local:**
+   ```bash
+   php artisan serve
+   ```
+
+7. **Acesse no navegador:**
+   - **URL principal:** `http://127.0.0.1:8000` (redireciona automaticamente para `/login.html`)
+
+> **Atalho:** O `composer.json` também disponibiliza o script `composer setup` para automatizar a configuração inicial.
+
+### Credenciais de Exemplo (Seeders)
+
+Após executar `php artisan migrate --seed`, você pode testar o sistema com os usuários criados em `database/seeders/UsuariosSeeder.php`:
+
+| Perfil | E-mail | Senha |
+| :--- | :--- | :--- |
+| **Coordenador Geral** | `geral@cps.sp.gov.br` | `password` |
+| **Coordenador de Curso (DS)** | `coordenador@cps.sp.gov.br` | `123456` |
+
+---
+
+## Perfis de Acesso e Funcionalidades
+
+### Aluno (`public/index.html`)
+- Cadastro público de conta com seleção de classe (`/cadastro`)
+- Visualização do dashboard inicial (`/inicio`)
+- Consulta de eventos e realização/cancelamento de inscrições
+- Consulta da grade horária semanal
+- Abertura e acompanhamento de reclamações/suporte
+- Envio de documentos e solicitações com anexo (PDF, imagem ou Word) à coordenação
+- Visualização e marcação de notificações como lidas
+
+### Coordenador (`public/coordenador.html`)
+- Gestão de eventos (criação, visualização e exclusão) e atualização de status de inscrições
+- Aprovação ou recusa de solicitações de eventos/reservas de espaço
+- Aprovação ou recusa de solicitações de autorização de publicação
+- Cadastro e consulta da grade horária semanal
+- Gestão de salas físicas
+- Resposta a reclamações/suporte
+
+### Coordenador Geral (`public/coordenador-geral.html`)
+- Todas as permissões de coordenação
+- Acesso ao painel de eventos, calendário, reclamações e autorizações de publicação
+- Gestão e cadastro de novos coordenadores e consulta de catálogos (`/coordenadores`)
+
+---
+
+## Estrutura do Projeto
+
+```text
+diarioCA/
+├── app/
+│   ├── Http/Controllers/   # Controllers da API REST
+│   └── Models/             # Models Eloquent (Usuario, Evento, Classe, Sala, etc.)
+├── database/
+│   ├── migrations/         # Estrutura das tabelas do banco
+│   └── seeders/            # Seeders de cursos, catálogos, usuários e movimentações
+├── public/                 # Frontend estático (login.html, index.html, coordenador*.html, JS/CSS)
+├── mobile/                 # Aplicativo mobile (React Native + Expo + TypeScript)
+├── routes/
+│   ├── api.php             # Rotas da API (/api/*) protegidas por Sanctum
+│   └── web.php             # Redirecionamento da raiz (/) para /login.html
+└── tests/
+    └── Feature/            # Testes automatizados (PortalEscolarTest.php, MobileApiTest.php)
 ```
 
-> Usar `--host=0.0.0.0` permite que dispositivos físicos na mesma rede Wi-Fi e emuladores acessem a API.
-
-### Credenciais de demonstração (geradas pelo `DatabaseSeeder`)
-- **Aluna:** `sophia.lima@etec.sp.gov.br` / `123456`
-- **Coordenação:** `coordenacao@etec.sp.gov.br` / `123456`
-
-### Testes da API
-
-```bash
-php artisan test
-```
+> **Cache do frontend:** as páginas carregam `styles.css` e os scripts com `?v=...`.
+> Ao alterar CSS ou JavaScript em `public/`, atualize esse parâmetro nos HTMLs
+> para forçar os navegadores a baixar a versão nova.
 
 ---
 
-## 3. Aplicativo Mobile (`/mobile`)
+## Principais Endpoints da API
 
-### Pré-requisitos
-- Node.js `>= 20` e `npm`
-- **Expo Go** instalado no celular físico (Android/iOS) **ou** Android Studio (emulador) / Xcode (simulador iOS no macOS)
+Todas as rotas abaixo estão prefixadas em `/api` (definidas em `routes/api.php`).
 
-### Instalação e configuração do `.env`
+### Rotas Públicas
+- `POST /api/login` — Autenticação (retorna token Sanctum)
+- `GET /api/cadastro/classes` — Lista classes disponíveis para cadastro
+- `POST /api/cadastro` — Cadastro de novo aluno
+
+### Rotas Protegidas (`auth:sanctum`)
+- `GET /api/me` e `POST /api/logout` — Dados do usuário autenticado e logout
+- `GET /api/inicio` — Dados do dashboard
+- `GET/POST/DELETE /api/eventos` e `GET /api/eventos/{evento}` — Gestão de eventos
+- `GET /api/inscricoes`, `POST /api/eventos/{evento}/inscrever`, `PATCH /api/inscricoes/{inscricao}/cancelar` — Inscrições em eventos
+- `GET/POST /api/solicitacoes-eventos`, `PATCH .../aprovar`, `PATCH .../recusar` — Solicitações de eventos/espaços
+- `GET/POST /api/solicitacoes-publicacao`, `PATCH .../aprovar`, `PATCH .../recusar` — Autorizações de publicação
+- `GET/POST /api/grade` — Grade horária semanal
+- `GET/POST/DELETE /api/salas` — Salas físicas
+- `GET/POST /api/reclamacoes`, `PATCH /api/reclamacoes/{reclamacao}/responder` — Reclamações e suporte
+- `GET /api/notificacoes`, `PATCH /api/notificacoes/todas-lidas`, `PATCH /api/notificacoes/{notificacao}/lida` — Notificações
+- `GET/POST /api/coordenadores` e `GET /api/coordenadores/catalogos` — Gestão de coordenadores (Coordenador Geral)
+
+### Rotas do Aplicativo Mobile
+- `POST /api/auth/login` e `POST /api/auth/logout` — Autenticação do app (token Sanctum)
+- `GET /api/auth/me` — Dados do aluno/coordenador autenticado
+- `GET /api/events`, `GET /api/events/{id}`, `POST/DELETE /api/events/{id}/subscribe` — Eventos e inscrições
+- `GET /api/schedule/week` — Grade horária da semana
+- `GET /api/rooms`, `GET/POST /api/reservations` — Salas e reservas de espaço
+- `GET /api/notifications`, `PATCH /api/notifications/{id}/read` — Notificações
+- `GET /api/complaints/categories`, `GET/POST /api/complaints` — Reclamações e suporte
+
+---
+
+## Aplicativo Mobile (`mobile/`)
+
+Aplicativo em **React Native + Expo + TypeScript** que consome a mesma API do portal.
+
+### Configuração
 
 ```bash
 cd mobile
 npm install
-cp .env.example .env   # no PowerShell: Copy-Item .env.example .env
 ```
 
-Edite `mobile/.env` ajustando `EXPO_PUBLIC_API_URL` conforme onde você vai rodar o app:
-- **Emulador Android:** `http://10.0.2.2:8000/api`
-- **Simulador iOS ou Web:** `http://localhost:8000/api`
-- **Dispositivo físico (Expo Go na mesma rede Wi-Fi):** `http://SEU_IP_LOCAL:8000/api`
+Copie `mobile/.env.example` para `mobile/.env` e ajuste `EXPO_PUBLIC_API_URL`:
 
-### Rodando o aplicativo
+- **Emulador Android:** `http://10.0.2.2:8000/api`
+- **Simulador iOS / Web:** `http://localhost:8000/api`
+- **Dispositivo físico na mesma rede Wi-Fi:** `http://SEU_IP_LOCAL:8000/api`
+
+Inicie a API com `php artisan serve --host=0.0.0.0 --port=8000` e depois:
 
 ```bash
 cd mobile
 npx expo start
 ```
 
-- Pressione `a` para abrir no emulador Android, `i` no simulador iOS, `w` no navegador, ou escaneie o QR Code com o aplicativo **Expo Go**.
+Use as mesmas credenciais de demonstração da seção [Credenciais de Exemplo](#credenciais-de-exemplo-seeders).
 
-### Gerando build (APK / AAB / IPA)
+---
 
-Com o [EAS CLI](https://docs.expo.dev/build/introduction/) instalado e autenticado:
+## Testes
+
+Para executar a suíte de testes automatizados:
 
 ```bash
-npm install -g eas-cli
-cd mobile
-eas build --platform android --profile preview
+php artisan test
 ```
-
-Para produção na Play Store / App Store:
-
+ou
 ```bash
-eas build --platform all --profile production
+composer test
 ```
