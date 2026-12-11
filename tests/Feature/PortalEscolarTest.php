@@ -18,6 +18,8 @@ use App\Models\Status;
 use App\Models\Usuario;
 use Database\Seeders\DatabaseSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
 class PortalEscolarTest extends TestCase
@@ -264,10 +266,34 @@ class PortalEscolarTest extends TestCase
         $solicitacao = SolicitacaoPublicacao::where('id_aluno', $aluno->aluno->id_aluno)->firstOrFail();
 
         $this->actingAs($coord, 'sanctum')
+            ->getJson('/api/solicitacoes-publicacao')
+            ->assertOk()
+            ->assertJsonFragment(['id_solicitacao' => $solicitacao->id_solicitacao]);
+
+        $this->actingAs($coord, 'sanctum')
             ->patchJson("/api/solicitacoes-publicacao/{$solicitacao->id_solicitacao}/aprovar")
             ->assertOk();
 
         $this->assertTrue($aluno->aluno->fresh()->pode_publicar);
+    }
+
+    public function test_coordenador_recusa_publicacao_e_aluno_volta_a_nao_publicar(): void
+    {
+        $aluno = Usuario::where('email', 'aluno2@aluno.cps.sp.gov.br')->first();
+        $coord = Usuario::where('email', 'coordenador@cps.sp.gov.br')->first();
+
+        $this->actingAs($aluno, 'sanctum')->postJson('/api/solicitacoes-publicacao')->assertCreated();
+        $solicitacao = SolicitacaoPublicacao::where('id_aluno', $aluno->aluno->id_aluno)->firstOrFail();
+
+        $this->actingAs($coord, 'sanctum')
+            ->patchJson("/api/solicitacoes-publicacao/{$solicitacao->id_solicitacao}/recusar")
+            ->assertOk();
+
+        $this->assertFalse($aluno->aluno->fresh()->pode_publicar);
+        $this->assertDatabaseHas('notificacoes', [
+            'id_usuario' => $aluno->id_usuario,
+            'titulo' => 'Permissão recusada',
+        ]);
     }
 
     public function test_grade_reclamacoes_notificacoes_e_salas_funcionam(): void
@@ -314,7 +340,28 @@ class PortalEscolarTest extends TestCase
         $this->actingAs($coord, 'sanctum')->getJson('/api/salas')->assertOk();
     }
 
-<<<<<<< HEAD
+    public function test_aluno_envia_documento_anexado_ao_suporte(): void
+    {
+        Storage::fake('public');
+
+        $aluno = Usuario::where('email', 'aluno1@aluno.cps.sp.gov.br')->first();
+        $cat = CategoriaReclamacao::first();
+
+        $this->actingAs($aluno, 'sanctum')
+            ->post('/api/reclamacoes', [
+                'id_categoria' => $cat->id_categoria,
+                'descricao' => 'Envio do atestado médico para justificar a ausência.',
+                'arquivo' => UploadedFile::fake()->create('atestado.pdf', 120, 'application/pdf'),
+            ], ['Accept' => 'application/json'])
+            ->assertCreated()
+            ->assertJsonPath('reclamacao.arquivo_url', fn ($url) => is_string($url) && str_starts_with($url, '/storage/documentos/'));
+
+        $reclamacao = Reclamacao::where('descricao', 'like', 'Envio do atestado%')->firstOrFail();
+
+        $this->assertNotNull($reclamacao->arquivo);
+        Storage::disk('public')->assertExists($reclamacao->arquivo);
+    }
+
     public function test_tela_reservas_e_endpoints_retornam_horarios_solicitante_e_aprovador(): void
     {
         $this->assertFileExists(public_path('reservas.html'));
@@ -363,7 +410,8 @@ class PortalEscolarTest extends TestCase
         $this->assertNotNull($solItem);
         $this->assertSame('aluno1@aluno.cps.sp.gov.br', $solItem['aluno']['usuario']['email']);
         $this->assertSame('coordenador@cps.sp.gov.br', $solItem['coordenador']['usuario']['email']);
-=======
+    }
+
     public function test_calendario_pessoal_e_turma_com_permissoes(): void
     {
         $this->seed();
@@ -409,6 +457,5 @@ class PortalEscolarTest extends TestCase
             ->assertJsonStructure([
                 'calendario_resumo' => ['pessoal', 'turma'],
             ]);
->>>>>>> 35d0d7efc8ff41e17abbd4c6cf76329280a60670
     }
 }

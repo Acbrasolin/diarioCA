@@ -104,6 +104,7 @@ Após executar `php artisan migrate --seed`, você pode testar o sistema com os 
 - Consulta de eventos e realização/cancelamento de inscrições
 - Consulta da grade horária semanal
 - Abertura e acompanhamento de reclamações/suporte
+- Envio de documentos e solicitações com anexo (PDF, imagem ou Word) à coordenação
 - Visualização e marcação de notificações como lidas
 
 ### Coordenador (`public/coordenador.html`)
@@ -116,6 +117,7 @@ Após executar `php artisan migrate --seed`, você pode testar o sistema com os 
 
 ### Coordenador Geral (`public/coordenador-geral.html`)
 - Todas as permissões de coordenação
+- Acesso ao painel de eventos, calendário, reclamações e autorizações de publicação
 - Gestão e cadastro de novos coordenadores e consulta de catálogos (`/coordenadores`)
 
 ---

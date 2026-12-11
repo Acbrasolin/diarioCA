@@ -38,7 +38,10 @@ class ReclamacaoController extends Controller
         $dados = $request->validate([
             'id_categoria' => ['required', 'exists:categorias_reclamacoes,id_categoria'],
             'descricao' => ['required', 'string', 'min:5'],
+            'arquivo' => ['nullable', 'file', 'max:5120', 'mimes:pdf,png,jpg,jpeg,doc,docx'],
         ]);
+
+        $caminhoArquivo = $request->file('arquivo')?->store('documentos', 'public');
 
         $reclamacao = Reclamacao::create([
             'id_usuario' => $request->user()->id_usuario,
@@ -46,12 +49,13 @@ class ReclamacaoController extends Controller
             'id_coordenador' => null,
             'descricao' => $dados['descricao'],
             'resposta' => null,
+            'arquivo' => $caminhoArquivo,
             'data_criacao' => now(),
             'id_status' => Status::PENDENTE,
         ]);
 
         return response()->json([
-            'message' => 'Reclamação registrada com sucesso.',
+            'message' => 'Solicitação registrada com sucesso.',
             'reclamacao' => $reclamacao->load(['categoria', 'status']),
         ], 201);
     }

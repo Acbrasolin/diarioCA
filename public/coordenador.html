@@ -24,6 +24,7 @@
         <a href="/reservas.html" class="nav-item"><span class="nav-icon">⌑</span>Reservar espaço</a>
         <a href="/ajuda.html" class="nav-item"><span class="nav-icon">?</span>Ajuda e suporte</a>
         <a href="#reclamacoes" class="nav-item"><span class="nav-icon">✎</span>Reclamações</a>
+        <a href="#publicacoes" class="nav-item"><span class="nav-icon">✧</span>Autorizar publicação</a>
         <a href="#calendario" class="nav-item"><span class="nav-icon">▦</span>Calendário</a>
       </nav>
       <div class="sidebar-bottom">
@@ -137,6 +138,23 @@
             <span>✧</span>
             <b>Nenhuma mensagem neste filtro</b>
             <p>Quando um aluno enviar uma dúvida ou reclamação, ela aparecerá aqui.</p>
+          </div>
+        </section>
+
+        <section class="panel" id="publicacoes" aria-labelledby="coord-publicacoes-title">
+          <div class="panel-heading">
+            <div>
+              <p class="eyebrow">AUTORIZAÇÕES DE PUBLICAÇÃO</p>
+              <h2 id="coord-publicacoes-title">Pedidos para publicar no mural</h2>
+              <p class="welcome-sub">Aprove o pedido para liberar a criação de eventos pelo aluno no mural e no calendário.</p>
+            </div>
+            <button class="outline-button compact-button" id="coord-publicacoes-atualizar" type="button">Atualizar <span>↻</span></button>
+          </div>
+          <div class="coord-list" id="coord-publicacoes-list"></div>
+          <div class="empty-state" id="coord-publicacoes-vazia" hidden>
+            <span>✧</span>
+            <b>Nenhum pedido no momento</b>
+            <p>Quando um aluno solicitar autorização para publicar, o pedido aparecerá aqui.</p>
           </div>
         </section>
 

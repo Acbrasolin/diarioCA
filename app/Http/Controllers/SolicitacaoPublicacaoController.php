@@ -23,7 +23,7 @@ class SolicitacaoPublicacaoController extends Controller
                 ->get();
         } else {
             $coord = $usuario->coordenador;
-            $solicitacoes = SolicitacaoPublicacao::with(['aluno.usuario', 'aluno.classe.curso', 'status'])
+            $solicitacoes = SolicitacaoPublicacao::with(['aluno.usuario', 'aluno.classe.ano', 'aluno.classe.curso', 'status'])
                 ->whereHas('aluno.classe', function ($q) use ($coord) {
                     $q->where('id_etec', $coord->id_etec);
                     if ($coord->id_curso !== null) {

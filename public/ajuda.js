@@ -163,6 +163,7 @@ function renderizarChamados() {
           </div>
           <h3>${escapeHtml(item.descricao)}</h3>
           ${item.resposta ? `<p><b>Resposta da escola:</b> ${escapeHtml(item.resposta)}</p>` : '<p>Aguardando retorno da coordenação.</p>'}
+          ${item.arquivo_url ? `<p class="coord-attachment"><a href="${escapeHtml(item.arquivo_url)}" target="_blank" rel="noopener">📎 Ver documento anexado</a></p>` : ''}
           <div class="coord-meta">
             <span><b>Enviado por</b> ${escapeHtml(autor)}</span>
             <span><b>Data</b> ${escapeHtml(formatarDataHora(item.data_criacao))}</span>
@@ -223,13 +224,18 @@ document.querySelector('#form-suporte').addEventListener('submit', async (event)
   event.preventDefault();
   const idCategoria = selectCategoria.value;
   const descricao = document.querySelector('#suporte-descricao').value.trim();
+  const arquivo = document.querySelector('#suporte-arquivo')?.files?.[0];
+
+  const corpo = new FormData();
+  corpo.append('id_categoria', idCategoria);
+  corpo.append('descricao', descricao);
+  if (arquivo) {
+    corpo.append('arquivo', arquivo);
+  }
 
   const resp = await apiFetch('/api/reclamacoes', {
     method: 'POST',
-    body: JSON.stringify({
-      id_categoria: idCategoria,
-      descricao,
-    }),
+    body: corpo,
   });
 
   if (!resp) {
@@ -385,4 +391,10 @@ setupLogout();
   usuarioAtual = usuario;
   configurarShell(usuario);
   await carregarChamados();
+
+  if (window.location.hash === '#suporte-form') {
+    const secao = document.querySelector('#suporte-form');
+    secao?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    setTimeout(() => selectCategoria?.focus({ preventScroll: true }), 400);
+  }
 })();

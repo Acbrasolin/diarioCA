@@ -16,6 +16,7 @@ class DatabaseSeeder extends Seeder
             CatalogosSeeder::class,
             UsuariosSeeder::class,
             MovimentacoesSeeder::class,
+            AgendaDemonstrativaSeeder::class,
         ]);
     }
 }

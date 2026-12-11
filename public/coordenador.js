@@ -57,6 +57,7 @@ const calendarioClasseEl = document.querySelector('#coord-cal-event-class');
 let solicitacoes = [];
 let filtroAtual = 'pendente';
 let reclamacoes = [];
+let publicacoes = [];
 let filtroReclamacaoAtual = 'pending';
 let reclamacaoAtual = null;
 let botaoConversaAtual = null;
@@ -594,6 +595,84 @@ async function carregarReclamacoes() {
   renderizarReclamacoes();
 }
 
+function publicacaoCard(item) {
+  const statusId = Number(item.id_status);
+  const status = STATUS_LABELS[statusId] || item.status?.descritivo || 'Pendente';
+  const statusClass = STATUS_CLASSES[statusId] || 'neutra';
+  const aluno = item.aluno?.usuario?.email || 'Aluno não identificado';
+  const rm = item.aluno?.rm ? `RM ${item.aluno.rm}` : '';
+  const classe = item.aluno?.classe?.curso?.descritivo
+    ? `${item.aluno.classe.ano?.descritivo || ''} · ${item.aluno.classe.curso.descritivo}`.trim()
+    : '';
+  const pendente = statusId === STATUS.PENDENTE;
+
+  return `
+    <article class="coord-item">
+      <div class="coord-item-body">
+        <div class="coord-item-tags">
+          <span class="tipo-tag">Publicação no mural</span>
+          <span class="status-badge ${statusClass}">${escapeHtml(status)}</span>
+        </div>
+        <h3>${escapeHtml(aluno)}</h3>
+        <p>Solicitou autorização para publicar eventos no mural da escola.</p>
+        <div class="coord-meta">
+          <span><b>Turma</b> ${escapeHtml([rm, classe].filter(Boolean).join(' · ') || '—')}</span>
+          <span><b>Solicitado em</b> ${escapeHtml(dataHoraReclamacao(item.data_solicitacao))}</span>
+          ${item.data_resposta ? `<span><b>Respondido em</b> ${escapeHtml(dataHoraReclamacao(item.data_resposta))}</span>` : ''}
+        </div>
+      </div>
+      ${pendente ? `
+        <div class="coord-actions">
+          <button class="action-button" type="button" data-publicacao-acao="aprovar" data-publicacao-id="${item.id_solicitacao}">Aprovar</button>
+          <button class="action-button danger" type="button" data-publicacao-acao="recusar" data-publicacao-id="${item.id_solicitacao}">Recusar</button>
+        </div>
+      ` : ''}
+    </article>
+  `;
+}
+
+function renderizarPublicacoes() {
+  const lista = document.querySelector('#coord-publicacoes-list');
+  const vazia = document.querySelector('#coord-publicacoes-vazia');
+  if (!lista || !vazia) {
+    return;
+  }
+  lista.innerHTML = publicacoes.map(publicacaoCard).join('');
+  vazia.hidden = publicacoes.length > 0;
+}
+
+async function carregarPublicacoes() {
+  const resp = await apiFetch('/api/solicitacoes-publicacao');
+  if (!resp || !resp.ok) {
+    return;
+  }
+  publicacoes = await resp.json();
+  if (!Array.isArray(publicacoes)) {
+    publicacoes = [];
+  }
+  renderizarPublicacoes();
+}
+
+async function responderPublicacao(id, acao) {
+  if (acao === 'recusar' && !window.confirm('Recusar este pedido de publicação? O aluno será notificado.')) {
+    return;
+  }
+
+  const resp = await apiFetch(`/api/solicitacoes-publicacao/${id}/${acao}`, { method: 'PATCH' });
+  if (!resp) {
+    return;
+  }
+
+  const dados = await resp.json();
+  if (!resp.ok) {
+    showToast(dados.message || 'Não foi possível concluir a ação.');
+    return;
+  }
+
+  showToast(dados.message || 'Pedido atualizado.');
+  await carregarPublicacoes();
+}
+
 function adicionarMensagemReclamacao(rotulo, texto, classe, detalhe = '') {
   const mensagem = document.createElement('article');
   mensagem.className = `conversation-message ${classe}`;
@@ -732,6 +811,16 @@ listaEl.addEventListener('click', (event) => {
 document.querySelector('#recarregar').addEventListener('click', carregarSolicitacoes);
 document.querySelector('#coord-reclamacoes-atualizar').addEventListener('click', carregarReclamacoes);
 
+document.querySelector('#coord-publicacoes-atualizar')?.addEventListener('click', carregarPublicacoes);
+document.querySelector('#coord-publicacoes-list')?.addEventListener('click', (event) => {
+  const botao = event.target.closest('[data-publicacao-acao]');
+  if (!botao) {
+    return;
+  }
+  botao.disabled = true;
+  responderPublicacao(botao.dataset.publicacaoId, botao.dataset.publicacaoAcao);
+});
+
 document.querySelector('#coord-cal-prev').addEventListener('click', () => {
   calState.cursor = new Date(calState.cursor.getFullYear(), calState.cursor.getMonth() - 1, 1);
   calState.selectedDate = dataLocalISO(calState.cursor);
@@ -797,17 +886,34 @@ setupLogout();
     return;
   }
 
-  if (usuario.coordenador.id_curso === null) {
-    window.location.href = '/coordenador-geral.html';
-    return;
-  }
-
   usuarioCoordenador = usuario;
   preencherShell(usuario);
+
+  if (usuario.coordenador.id_curso === null) {
+    const brand = document.querySelector('.brand');
+    if (brand) {
+      brand.href = '/coordenador-geral.html';
+    }
+
+    const nav = document.querySelector('.main-nav');
+    if (nav) {
+      const link = document.createElement('a');
+      link.href = '/coordenador-geral.html';
+      link.className = 'nav-item';
+      link.innerHTML = '<span class="nav-icon">♜</span>Coordenadores';
+      nav.prepend(link);
+    }
+  }
+
   await Promise.all([
     carregarSolicitacoes(),
     carregarReclamacoes(),
+    carregarPublicacoes(),
     carregarClassesCoordenador(),
   ]);
   await carregarCalendarioCoordenador();
+
+  if (window.location.hash) {
+    document.querySelector(window.location.hash)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
 })();

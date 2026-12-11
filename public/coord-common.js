@@ -6,12 +6,14 @@
   }
 
   async function apiFetch(url, options = {}) {
+    const corpoFormData = typeof FormData !== 'undefined' && options.body instanceof FormData;
+
     const resp = await fetch(url, {
       ...options,
       headers: {
         Accept: 'application/json',
         Authorization: `Bearer ${token}`,
-        ...(options.body ? { 'Content-Type': 'application/json' } : {}),
+        ...(options.body && !corpoFormData ? { 'Content-Type': 'application/json' } : {}),
         ...(options.headers || {}),
       },
     });
