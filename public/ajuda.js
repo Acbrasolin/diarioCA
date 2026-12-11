@@ -40,10 +40,19 @@ const faqVazioEl = document.querySelector('#faq-vazio');
 const selectCategoria = document.querySelector('#suporte-categoria');
 const listaChamadosEl = document.querySelector('#lista-chamados');
 const chamadosVazioEl = document.querySelector('#chamados-vazio');
+const conversaDialogEl = document.querySelector('#conversa-dialog');
+const conversaHistoricoEl = document.querySelector('#conversa-historico');
+const conversaFormEl = document.querySelector('#form-resposta-conversa');
+const conversaRespostaEl = document.querySelector('#conversa-resposta');
+const conversaStatusEl = document.querySelector('#conversa-status');
+const conversaErroEl = document.querySelector('#conversa-erro');
+const enviarRespostaBtn = document.querySelector('#enviar-resposta');
 
 let usuarioAtual = null;
 let faqCatAtual = 'todas';
 let chamados = [];
+let reclamacaoEmResposta = null;
+let botaoQueAbriuConversa = null;
 
 function isCoordenador() {
   return Boolean(usuarioAtual?.coordenador);
@@ -162,7 +171,7 @@ function renderizarChamados() {
         </div>
         ${isCoordenador() && item.id_status === STATUS.PENDENTE ? `
           <div class="coord-actions">
-            <button type="button" class="action-button" data-responder="${item.id_reclamacao}">Responder</button>
+          <button type="button" class="action-button" data-responder="${item.id_reclamacao}" aria-haspopup="dialog" aria-controls="conversa-dialog">Responder</button>
           </div>
         ` : ''}
       </article>
@@ -239,41 +248,129 @@ document.querySelector('#form-suporte').addEventListener('submit', async (event)
   await carregarChamados();
 });
 
-listaChamadosEl.addEventListener('click', async (event) => {
-  const btn = event.target.closest('[data-responder]');
-  if (!btn) {
+function adicionarBolhaConversa(rotulo, texto, classe, detalhe = '') {
+  const bolha = document.createElement('article');
+  bolha.className = `conversation-message ${classe}`;
+  if (classe === 'student-message') {
+    bolha.tabIndex = -1;
+  }
+
+  const titulo = document.createElement('b');
+  titulo.textContent = rotulo;
+  bolha.appendChild(titulo);
+
+  const mensagem = document.createElement('p');
+  mensagem.textContent = texto;
+  bolha.appendChild(mensagem);
+
+  if (detalhe) {
+    const meta = document.createElement('small');
+    meta.textContent = detalhe;
+    bolha.appendChild(meta);
+  }
+
+  conversaHistoricoEl.appendChild(bolha);
+}
+
+function abrirConversa(reclamacao, botao) {
+  reclamacaoEmResposta = reclamacao;
+  botaoQueAbriuConversa = botao;
+  conversaFormEl.reset();
+  conversaStatusEl.value = String(STATUS.CONCLUIDO);
+  conversaErroEl.hidden = true;
+  conversaErroEl.textContent = '';
+  conversaHistoricoEl.replaceChildren();
+
+  const aluno = reclamacao.usuario?.email || 'Aluno';
+  const categoria = reclamacao.categoria?.descritivo || 'Atendimento';
+  const data = formatarDataHora(reclamacao.data_criacao);
+  adicionarBolhaConversa('Mensagem do aluno', reclamacao.descricao, 'student-message', `${aluno} · ${categoria} · ${data}`);
+
+  if (reclamacao.resposta) {
+    const coordenador = reclamacao.coordenador?.usuario?.email || 'Coordenação';
+    adicionarBolhaConversa('Resposta da coordenação', reclamacao.resposta, 'response-message', coordenador);
+  }
+
+  conversaDialogEl.showModal();
+  conversaHistoricoEl.querySelector('.student-message')?.focus();
+}
+
+function exibirErroConversa(mensagem) {
+  conversaErroEl.textContent = mensagem;
+  conversaErroEl.hidden = false;
+  conversaErroEl.focus();
+}
+
+listaChamadosEl.addEventListener('click', (event) => {
+  const botao = event.target.closest('[data-responder]');
+  if (!botao) {
     return;
   }
 
-  const resposta = window.prompt('Digite a resposta para o aluno:');
-  if (!resposta || resposta.trim().length < 3) {
+  const reclamacao = chamados.find((item) => String(item.id_reclamacao) === botao.dataset.responder);
+  if (reclamacao) {
+    abrirConversa(reclamacao, botao);
+  }
+});
+
+document.querySelector('#fechar-conversa').addEventListener('click', () => conversaDialogEl.close());
+document.querySelector('#cancelar-conversa').addEventListener('click', () => conversaDialogEl.close());
+
+conversaDialogEl.addEventListener('close', () => {
+  if (botaoQueAbriuConversa?.isConnected) {
+    botaoQueAbriuConversa.focus();
+  }
+  botaoQueAbriuConversa = null;
+  reclamacaoEmResposta = null;
+});
+
+conversaFormEl.addEventListener('submit', async (event) => {
+  event.preventDefault();
+  if (!reclamacaoEmResposta) {
+    exibirErroConversa('Selecione uma conversa antes de responder.');
     return;
   }
 
-  btn.disabled = true;
-  const resp = await apiFetch(`/api/reclamacoes/${btn.dataset.responder}/responder`, {
+  const resposta = conversaRespostaEl.value.trim();
+  if (resposta.length < 3) {
+    exibirErroConversa('Escreva uma resposta com pelo menos 3 caracteres.');
+    conversaRespostaEl.focus();
+    return;
+  }
+
+  enviarRespostaBtn.disabled = true;
+  enviarRespostaBtn.textContent = 'Enviando...';
+  conversaErroEl.hidden = true;
+
+  const resp = await apiFetch(`/api/reclamacoes/${reclamacaoEmResposta.id_reclamacao}/responder`, {
     method: 'PATCH',
     body: JSON.stringify({
-      resposta: resposta.trim(),
-      id_status: STATUS.CONCLUIDO,
+      resposta,
+      id_status: Number(conversaStatusEl.value),
     }),
   });
 
   if (!resp) {
+    enviarRespostaBtn.disabled = false;
+    enviarRespostaBtn.innerHTML = 'Enviar resposta <span aria-hidden="true">→</span>';
     return;
   }
 
   const dados = await resp.json();
   if (!resp.ok) {
-    btn.disabled = false;
-    showToast(dados.message || 'Não foi possível enviar a resposta.');
+    const erro = dados.errors ? Object.values(dados.errors)[0][0] : null;
+    exibirErroConversa(erro || dados.message || 'Não foi possível enviar a resposta.');
+    enviarRespostaBtn.disabled = false;
+    enviarRespostaBtn.innerHTML = 'Enviar resposta <span aria-hidden="true">→</span>';
     return;
   }
 
-  showToast(dados.message || 'Resposta registrada.');
+  conversaDialogEl.close();
+  showToast(dados.message || 'Resposta enviada com sucesso.');
   await carregarChamados();
+  enviarRespostaBtn.disabled = false;
+  enviarRespostaBtn.innerHTML = 'Enviar resposta <span aria-hidden="true">→</span>';
 });
-
 document.querySelector('#recarregar-chamados').addEventListener('click', carregarChamados);
 
 setupMenu();

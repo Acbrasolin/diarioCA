@@ -260,6 +260,33 @@
           </div>
         </section>
 
+        <dialog class="conversation-dialog" id="conversa-dialog" aria-labelledby="conversa-titulo" aria-describedby="conversa-intro">
+          <div class="conversation-header">
+            <div>
+              <p class="eyebrow">ATENDIMENTO AO ALUNO</p>
+              <h2 id="conversa-titulo">Responder ao aluno</h2>
+            </div>
+            <button class="conversation-close" id="fechar-conversa" type="button" aria-label="Fechar conversa">×</button>
+          </div>
+          <p class="conversation-intro" id="conversa-intro">Leia a mensagem do aluno e escreva uma resposta. O aluno será notificado quando você enviar.</p>
+          <div class="conversation-thread" id="conversa-historico" role="log" aria-live="polite" aria-label="Histórico da conversa"></div>
+          <form id="form-resposta-conversa" class="conversation-form">
+            <label for="conversa-status">Situação após a resposta</label>
+            <select id="conversa-status" name="id_status">
+              <option value="5">Concluída</option>
+              <option value="2">Em andamento</option>
+              <option value="3">Recusada</option>
+            </select>
+            <label for="conversa-resposta">Sua resposta</label>
+            <textarea id="conversa-resposta" name="resposta" rows="4" minlength="3" maxlength="2000" required placeholder="Escreva uma resposta clara e acolhedora..." autofocus></textarea>
+            <p class="conversation-error" id="conversa-erro" role="alert" tabindex="-1" hidden></p>
+            <div class="conversation-actions">
+              <button class="outline-button compact-button" id="cancelar-conversa" type="button">Cancelar</button>
+              <button class="primary-button" id="enviar-resposta" type="submit">Enviar resposta <span aria-hidden="true">→</span></button>
+            </div>
+          </form>
+        </dialog>
+
         <footer class="footer">
           <span>© 2026 Diário CA</span>
           <span>Suporte à comunidade escolar <i>♥</i></span>
