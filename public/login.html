@@ -175,6 +175,18 @@
       msgBox.textContent = '';
     }
 
+    async function lerJson(resp) {
+      const tipo = resp.headers.get('content-type') || '';
+      if (!tipo.includes('application/json')) {
+        throw new Error('Resposta inválida do servidor');
+      }
+      return resp.json();
+    }
+
+    function mensagemConexao() {
+      return 'Não foi possível conectar ao servidor. Verifique se a aplicação está rodando e acesse pelo endereço correto (ex.: http://diarioca.test ou http://127.0.0.1:8000).';
+    }
+
     tabLogin.addEventListener('click', () => {
       clearMsg();
       tabLogin.classList.add('active');
@@ -227,13 +239,21 @@
       const email = document.querySelector('#login-email').value;
       const senha = document.querySelector('#login-senha').value;
 
-      const resp = await fetch('/api/login', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-        body: JSON.stringify({ email, senha }),
-      });
+      let resp;
+      let data;
 
-      const data = await resp.json();
+      try {
+        resp = await fetch('/api/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+          body: JSON.stringify({ email, senha }),
+        });
+        data = await lerJson(resp);
+      } catch {
+        showMsg(mensagemConexao(), 'error');
+        return;
+      }
+
       if (!resp.ok) {
         showMsg(data.message || 'Erro ao fazer login.', 'error');
         return;
@@ -256,13 +276,21 @@
         senha_confirmation: document.querySelector('#cad-senha-conf').value,
       };
 
-      const resp = await fetch('/api/cadastro', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-        body: JSON.stringify(payload),
-      });
+      let resp;
+      let data;
 
-      const data = await resp.json();
+      try {
+        resp = await fetch('/api/cadastro', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+          body: JSON.stringify(payload),
+        });
+        data = await lerJson(resp);
+      } catch {
+        showMsg(mensagemConexao(), 'error');
+        return;
+      }
+
       if (!resp.ok) {
         const firstErr = data.errors ? Object.values(data.errors)[0][0] : (data.message || 'Erro no cadastro.');
         showMsg(firstErr, 'error');

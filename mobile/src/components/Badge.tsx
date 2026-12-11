@@ -1,5 +1,5 @@
 import React from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleProp, StyleSheet, Text, View, ViewStyle } from 'react-native';
 import { colors, radii, spacing } from '../theme/tokens';
 
 type BadgeTone = 'primary' | 'success' | 'warning' | 'danger' | 'lilac' | 'neutral';
@@ -16,13 +16,15 @@ const TONE_STYLES: Record<BadgeTone, { bg: string; text: string }> = {
 export function Badge({
   label,
   tone = 'neutral',
+  style,
 }: {
   label: string;
   tone?: BadgeTone;
+  style?: StyleProp<ViewStyle>;
 }) {
   const palette = TONE_STYLES[tone];
   return (
-    <View style={[styles.badge, { backgroundColor: palette.bg }]}>
+    <View style={[styles.badge, { backgroundColor: palette.bg }, style]}>
       <Text style={[styles.text, { color: palette.text }]}>{label}</Text>
     </View>
   );

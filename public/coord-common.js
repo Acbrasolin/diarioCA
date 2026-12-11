@@ -5,24 +5,44 @@
     window.location.href = '/login.html';
   }
 
+  function respostaServidorIndisponivel() {
+    return new Response(JSON.stringify({
+      message: 'Não foi possível conectar ao servidor. Verifique se a aplicação está rodando e acesse pelo endereço correto (ex.: http://diarioca.test ou http://127.0.0.1:8000).',
+    }), {
+      status: 503,
+      headers: { 'Content-Type': 'application/json' },
+    });
+  }
+
   async function apiFetch(url, options = {}) {
     const corpoFormData = typeof FormData !== 'undefined' && options.body instanceof FormData;
 
-    const resp = await fetch(url, {
-      ...options,
-      headers: {
-        Accept: 'application/json',
-        Authorization: `Bearer ${token}`,
-        ...(options.body && !corpoFormData ? { 'Content-Type': 'application/json' } : {}),
-        ...(options.headers || {}),
-      },
-    });
+    let resp;
+
+    try {
+      resp = await fetch(url, {
+        ...options,
+        headers: {
+          Accept: 'application/json',
+          Authorization: `Bearer ${token}`,
+          ...(options.body && !corpoFormData ? { 'Content-Type': 'application/json' } : {}),
+          ...(options.headers || {}),
+        },
+      });
+    } catch {
+      return respostaServidorIndisponivel();
+    }
 
     if (resp.status === 401) {
       localStorage.removeItem('token');
       localStorage.removeItem('usuario');
       window.location.href = '/login.html';
       return null;
+    }
+
+    const tipoConteudo = resp.headers.get('content-type') || '';
+    if (!tipoConteudo.includes('application/json')) {
+      return respostaServidorIndisponivel();
     }
 
     return resp;

@@ -2,7 +2,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { useNavigation } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import React from 'react';
-import { Alert, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Alert, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import { Badge } from '../components/Badge';
 import { ScreenContainer } from '../components/ScreenContainer';
 import { useAuth } from '../hooks/useAuth';
@@ -16,6 +16,16 @@ export function ProfileScreen() {
     useNavigation<NativeStackNavigationProp<AppStackParamList>>();
 
   const handleLogout = () => {
+    if (Platform.OS === 'web') {
+      const confirmar =
+        typeof window !== 'undefined' &&
+        window.confirm('Deseja encerrar sua sessão?');
+      if (confirmar) {
+        void signOut();
+      }
+      return;
+    }
+
     Alert.alert('Sair da conta', 'Deseja encerrar sua sessão?', [
       { text: 'Cancelar', style: 'cancel' },
       {

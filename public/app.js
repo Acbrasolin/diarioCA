@@ -44,22 +44,42 @@ function showToast(message) {
   toastTimer = setTimeout(() => toast.classList.remove('show'), 2800);
 }
 
-async function apiFetch(url, options = {}) {
-  const resp = await fetch(url, {
-    ...options,
-    headers: {
-      Accept: 'application/json',
-      Authorization: `Bearer ${token}`,
-      ...(options.body ? { 'Content-Type': 'application/json' } : {}),
-      ...(options.headers || {}),
-    },
+function respostaServidorIndisponivel() {
+  return new Response(JSON.stringify({
+    message: 'Não foi possível conectar ao servidor. Verifique se a aplicação está rodando e acesse pelo endereço correto (ex.: http://diarioca.test ou http://127.0.0.1:8000).',
+  }), {
+    status: 503,
+    headers: { 'Content-Type': 'application/json' },
   });
+}
+
+async function apiFetch(url, options = {}) {
+  let resp;
+
+  try {
+    resp = await fetch(url, {
+      ...options,
+      headers: {
+        Accept: 'application/json',
+        Authorization: `Bearer ${token}`,
+        ...(options.body ? { 'Content-Type': 'application/json' } : {}),
+        ...(options.headers || {}),
+      },
+    });
+  } catch {
+    return respostaServidorIndisponivel();
+  }
 
   if (resp.status === 401) {
     localStorage.removeItem('token');
     localStorage.removeItem('usuario');
     window.location.href = '/login.html';
     return null;
+  }
+
+  const tipoConteudo = resp.headers.get('content-type') || '';
+  if (!tipoConteudo.includes('application/json')) {
+    return respostaServidorIndisponivel();
   }
 
   return resp;
@@ -677,6 +697,12 @@ filters.forEach(button => button.addEventListener('click', () => {
 showMore.addEventListener('click', () => {
   expanded = !expanded;
   applyFilter(filtroMuralAtivo());
+});
+
+document.querySelector('.mural-panel .round-arrow')?.addEventListener('click', () => {
+  expanded = true;
+  selecionarFiltroMural('all');
+  document.querySelector('#mural')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
 });
 
 const modal = document.querySelector('#modal');

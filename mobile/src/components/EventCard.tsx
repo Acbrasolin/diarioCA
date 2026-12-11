@@ -2,6 +2,7 @@ import { Ionicons } from '@expo/vector-icons';
 import React from 'react';
 import {
   ActivityIndicator,
+  Platform,
   Pressable,
   StyleSheet,
   Text,
@@ -52,8 +53,8 @@ export function EventCard({
       style={({ pressed }) => [styles.card, pressed && styles.cardPressed]}
     >
       <View style={styles.topRow}>
-        <Badge label={meta.label} tone={meta.tone} />
-        <Text style={styles.timeText}>
+        <Badge label={meta.label} tone={meta.tone} style={styles.badgeShrink} />
+        <Text style={styles.timeText} numberOfLines={1}>
           {formatTimeShort(event.hora_inicio)} – {formatTimeShort(event.hora_fim)}
         </Text>
       </View>
@@ -88,7 +89,7 @@ export function EventCard({
               onToggleSubscribe();
             }}
             disabled={subscribing}
-            accessibilityRole="button"
+            accessibilityRole={Platform.OS === 'web' ? undefined : 'button'}
             accessibilityLabel={event.inscrito ? 'Cancelar inscrição' : 'Inscrever-se'}
             accessibilityState={{ disabled: subscribing, busy: subscribing }}
             style={({ pressed }) => [
@@ -143,14 +144,19 @@ const styles = StyleSheet.create({
   },
   topRow: {
     flexDirection: 'row',
-    alignItems: 'center',
+    alignItems: 'flex-start',
     justifyContent: 'space-between',
     gap: spacing.sm,
+  },
+  badgeShrink: {
+    flexShrink: 1,
+    minWidth: 0,
   },
   timeText: {
     fontSize: 12,
     color: colors.muted,
     fontWeight: '600',
+    flexShrink: 0,
   },
   title: {
     fontSize: 16,

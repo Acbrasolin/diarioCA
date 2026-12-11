@@ -1,12 +1,31 @@
 import { AxiosError, create } from 'axios';
+import Constants from 'expo-constants';
+import { Platform } from 'react-native';
 import { ApiError } from '../types';
 import { getAuthToken } from './storage';
 
 const DEFAULT_TIMEOUT_MS = 15000;
 
-export const API_BASE_URL =
-  process.env.EXPO_PUBLIC_API_URL?.replace(/\/+$/, '') ||
-  'http://10.0.2.2:8000/api';
+function resolveApiBaseUrl(): string {
+  const configured = process.env.EXPO_PUBLIC_API_URL?.replace(/\/+$/, '');
+  if (configured) {
+    return configured;
+  }
+
+  // Em desenvolvimento, usa o mesmo host do servidor do Expo
+  // (localhost no navegador, IP da máquina no Expo Go/celular,
+  // 10.0.2.2 no emulador Android).
+  const devHost = Constants.expoConfig?.hostUri?.split(':')[0];
+  if (devHost) {
+    return `http://${devHost}:8000/api`;
+  }
+
+  return Platform.OS === 'android'
+    ? 'http://10.0.2.2:8000/api'
+    : 'http://localhost:8000/api';
+}
+
+export const API_BASE_URL = resolveApiBaseUrl();
 
 type UnauthorizedHandler = () => void;
 let unauthorizedHandler: UnauthorizedHandler | null = null;

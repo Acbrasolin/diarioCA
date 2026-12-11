@@ -30,8 +30,14 @@ export function formatHeaderToday(date = new Date()): string {
   return `${weekday}, ${day} DE ${month}`;
 }
 
+function onlyDatePart(isoDate: string): string {
+  // A API pode devolver "YYYY-MM-DD" ou o ISO completo
+  // "YYYY-MM-DDTHH:mm:ss.ssssssZ".
+  return isoDate.slice(0, 10);
+}
+
 export function formatDayMonth(isoDate: string): { day: string; month: string } {
-  const parts = isoDate.split('-');
+  const parts = onlyDatePart(isoDate).split('-');
   if (parts.length !== 3) {
     return { day: '--', month: '---' };
   }
@@ -43,7 +49,7 @@ export function formatDayMonth(isoDate: string): { day: string; month: string } 
 }
 
 export function formatDateBR(isoDate: string): string {
-  const parts = isoDate.split('-');
+  const parts = onlyDatePart(isoDate).split('-');
   if (parts.length !== 3) return isoDate;
   return `${parts[2]}/${parts[1]}/${parts[0]}`;
 }
