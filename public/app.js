@@ -772,28 +772,52 @@ function selecionarFiltroMural(kind) {
   applyFilter(kind);
 }
 
-document.querySelectorAll('.nav-item').forEach(link => link.addEventListener('click', e => {
-  const page = link.dataset.page;
-  const paginasInternas = ['Início', 'Mural', 'Calendário', 'Grade horária', 'Meus eventos'];
+const PAGINAS_INTERNAS = {
+  'Início': 'inicio',
+  'Mural': 'mural',
+  'Calendário': 'calendario',
+  'Grade horária': 'grade',
+  'Meus eventos': 'eventos',
+};
 
-  if (!paginasInternas.includes(page)) {
-    return;
+const PAGINA_POR_HASH = Object.fromEntries(
+  Object.entries(PAGINAS_INTERNAS).map(([pagina, slug]) => [slug, pagina])
+);
+
+function definirHashPagina(page) {
+  const slug = PAGINAS_INTERNAS[page];
+  if (!slug) return;
+  const novoHash = `#/${slug}`;
+  if (window.location.hash !== novoHash) {
+    history.replaceState(null, '', novoHash);
   }
+}
 
-  e.preventDefault();
+function paginaDoHash() {
+  const slug = window.location.hash.replace(/^#\/?/, '');
+  return PAGINA_POR_HASH[slug] || null;
+}
+
+function ativarPagina(page, { scroll = true } = {}) {
   document.querySelectorAll('.nav-item').forEach(item => item.classList.remove('active'));
-  link.classList.add('active');
-  document.querySelector('#current-page').textContent = page;
-  document.querySelector('#sidebar').classList.remove('open');
+  document.querySelector(`.nav-item[data-page="${page}"]`)?.classList.add('active');
+
+  const currentPage = document.querySelector('#current-page');
+  if (currentPage) currentPage.textContent = page;
+
+  document.querySelector('#sidebar')?.classList.remove('open');
+
+  const comportamento = scroll ? 'smooth' : 'auto';
 
   if (page === 'Calendário') {
     navegar('calendario');
+    if (scroll) window.scrollTo({ top: 0, behavior: comportamento });
     return;
   }
 
   if (page === 'Grade horária') {
     navegar('grade');
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    window.scrollTo({ top: 0, behavior: comportamento });
     return;
   }
 
@@ -801,12 +825,25 @@ document.querySelectorAll('.nav-item').forEach(link => link.addEventListener('cl
 
   if (page === 'Meus eventos') {
     selecionarFiltroMural('joined');
-    document.querySelector('#mural')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-  } else if (page === 'Mural') {
-    document.querySelector('#mural')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-  } else {
-    window.scrollTo({ top: 0, behavior: 'smooth' });
   }
+
+  if (page === 'Mural' || page === 'Meus eventos') {
+    document.querySelector('#mural')?.scrollIntoView({ behavior: comportamento, block: 'start' });
+  } else {
+    window.scrollTo({ top: 0, behavior: comportamento });
+  }
+}
+
+document.querySelectorAll('.nav-item').forEach(link => link.addEventListener('click', e => {
+  const page = link.dataset.page;
+
+  if (!Object.prototype.hasOwnProperty.call(PAGINAS_INTERNAS, page)) {
+    return;
+  }
+
+  e.preventDefault();
+  definirHashPagina(page);
+  ativarPagina(page);
 }));
 
 document.querySelectorAll('a[href="#mural"], a[href="#eventos"]').forEach((a) => {
@@ -1230,3 +1267,15 @@ document.querySelector('#calendar-form')?.addEventListener('submit', async e => 
 });
 
 carregarDashboard();
+
+const paginaInicial = paginaDoHash();
+if (paginaInicial) {
+  ativarPagina(paginaInicial, { scroll: false });
+}
+
+window.addEventListener('hashchange', () => {
+  const page = paginaDoHash();
+  if (page) {
+    ativarPagina(page, { scroll: false });
+  }
+});
