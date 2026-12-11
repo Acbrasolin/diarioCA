@@ -997,9 +997,14 @@ body {
 /* ===== CalendÃ¡rio Integrado ===== */
 .calendar-view {
   display: grid;
-  grid-template-columns: 1.6fr 1fr;
+  grid-template-columns: minmax(0, 1.9fr) minmax(290px, 1fr);
   gap: 20px;
   align-items: start;
+}
+
+.calendar-main-panel,
+.calendar-side-panel {
+  min-width: 0;
 }
 
 .calendar-view[hidden] {
@@ -1139,7 +1144,7 @@ body {
   border-color: #fecaca;
 }
 
-@media (max-width: 960px) {
+@media (max-width: 1100px) {
   .calendar-view {
     grid-template-columns: 1fr;
   }

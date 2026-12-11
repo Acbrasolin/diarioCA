@@ -140,6 +140,10 @@ diarioCA/
     └── Feature/            # Testes automatizados (PortalEscolarTest.php)
 ```
 
+> **Cache do frontend:** as páginas carregam `styles.css` e os scripts com `?v=...`.
+> Ao alterar CSS ou JavaScript em `public/`, atualize esse parâmetro nos HTMLs
+> para forçar os navegadores a baixar a versão nova.
+
 ---
 
 ## Principais Endpoints da API
